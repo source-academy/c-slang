@@ -25,5 +25,8 @@
   "files": [
     "c-interpreter/dist",
     "ctowasm/dist"
-  ]
+  ],
+  "engines": {
+    "node": ">=24"
+  }
 }
