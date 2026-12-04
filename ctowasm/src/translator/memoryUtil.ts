@@ -1,9 +1,7 @@
-import { WasmDataObjectMemoryDetails } from "~src/translator/wasm-ast/functions";
 import { WasmExpression, WasmStatement } from "~src/translator/wasm-ast/core";
 import { WasmGlobalGet } from "~src/translator/wasm-ast/variables";
 import { WASM_ADDR_SIZE } from "~src/common/constants";
 import { convertScalarDataTypeToWasmType } from "./dataTypeUtil";
-import { PrimaryDataTypeMemoryObjectDetails } from "~src/processor/dataTypeUtil";
 import { getSizeOfScalarDataType } from "~src/common/utils";
 import { FunctionDetails } from "~src/processor/c-ast/function";
 
@@ -64,33 +62,6 @@ function getStackPointerSetNode(value: WasmExpression): WasmStatement {
     type: "GlobalSet",
     name: STACK_POINTER,
     value,
-  };
-}
-
-// Returns the wasm ast node for setting base pointer to the value of an expression
-function getReg1SetNode(value: WasmExpression): WasmStatement {
-  return {
-    type: "GlobalSet",
-    name: REG_1,
-    value,
-  };
-}
-
-export function getReg2SetNode(value: WasmExpression): WasmStatement {
-  return {
-    type: "GlobalSet",
-    name: REG_2,
-    value,
-  };
-}
-
-export function convertPrimaryDataObjectDetailsToWasmDataObjectDetails(
-  primaryDataObject: PrimaryDataTypeMemoryObjectDetails,
-): WasmDataObjectMemoryDetails {
-  return {
-    dataType: convertScalarDataTypeToWasmType(primaryDataObject.dataType),
-    offset: primaryDataObject.offset,
-    size: getSizeOfScalarDataType(primaryDataObject.dataType),
   };
 }
 
