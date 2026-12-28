@@ -198,7 +198,7 @@ export class SymbolTable {
           `conflicting types for ${name}:  redeclared as "${stringifyDataType(
             dataType,
           )}" instead of ${stringifyDataType(symbolEntry.dataType)}`,
-        ); //TODO: stringify there datatype in english instead of just printing json
+        ); //TODO(#50): stringify there datatype in english instead of just printing json
       }
       return this.symbols[name] as VariableSymbolEntry;
     }
