@@ -78,7 +78,7 @@ export function processFunctionReturnStatement(
   const statements: StatementP[] = [];
   const processedExpr = processExpression(expr, symbolTable);
 
-  // TODO: data type check
+  // TODO(#52): data type check
   // if (
   //   enclosingFunc.dataType.returnType !== null &&
   //   !checkDataTypeCompatibility(

@@ -150,44 +150,9 @@ export function getFunctionPointerOfFunction(
   };
 }
 
-// export function checkPrimaryDataTypeCompatibility(dataTypeA: PrimaryCDataType, dataTypeB: PrimaryCDataType) {
-//   return
-// }
-
 /**
  * Utlity function to generate data type string.
  */
-// export function stringifyDataType(dataType: DataType) {
-//   let str = "";
-//   function helperFunction(dataType: DataType) {
-//     if (dataType.type === "primary") {
-//       str = `${dataType.primaryDataType} ${str}`;
-//     } else if (dataType.type === "array") {
-//       helperFunction(dataType.elementDataType);
-//       str += " []";
-//     } else if (dataType.type === "pointer") {
-//       if (dataType.pointeeType === null) {
-//         str = "void *";
-//       } else if (dataType.pointeeType.type === "function" || dataType.pointeeType.type === "array") {
-//         str = `(*${str})`;
-//       } else {
-//         str = `*${str}`;
-//       }
-//     } else if (dataType.type === "function") {
-//       if (dataType.returnType === null) {
-//         str = `void ${str}`;
-//       } else {helperFunction(dataType.returnType)}
-//       str += "(";
-//       for (let i = 0; i < dataType.parameters.length - 1; ++i) {
-//         str += stringifyDataType(dataType.parameters[i]);
-//         str += ", ";
-//       }
-//       str += ")";
-//     }
-//   }
-//   helperFunction(dataType);
-//   return str;
-// }
 
 export function stringifyDataType(dataType: DataType): string {
   if (dataType.type === "primary") {
@@ -592,15 +557,6 @@ export function checkAssignabilityOfPointers(
     right.pointeeType as DataType,
     true,
   );
-}
-
-export function isFieldInStruct(dataType: StructDataType, fieldTag: string) {
-  for (const field of dataType.fields) {
-    if (field.tag === fieldTag) {
-      return true;
-    }
-  }
-  return false;
 }
 
 const integerPromotableTypes = new Set([

@@ -2,7 +2,7 @@
  * Definitions of various utility functions used for processing the C AST expressions.
  */
 
-import { BinaryOperator, ScalarCDataType } from "~src/common/types";
+import { BinaryOperator } from "~src/common/types";
 
 import { primaryDataTypeSizes } from "~src/common/utils";
 import {
@@ -46,25 +46,6 @@ function isRelationalOperator(op: BinaryOperator) {
 
 function isLogicalOperator(op: BinaryOperator) {
   return op === "&&" || op === "||";
-}
-
-/**
- * Extracts the ScalarCDataType of a dataType.
- * @throws ProcessingError if the argument is not actually scalar data type.
- */
-export function convertDataTypeToScalarCDataType(
-  dataType: DataType,
-): ScalarCDataType {
-  if (
-    dataType.type !== "pointer" &&
-    dataType.type !== "primary" &&
-    dataType.type !== "array"
-  ) {
-    throw new ProcessingError("non scalar data type");
-  }
-  return dataType.type === "pointer" || dataType.type === "array"
-    ? "pointer"
-    : dataType.primaryDataType;
 }
 
 /**

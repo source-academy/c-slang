@@ -2,7 +2,7 @@
  * Various utility functions with different uses will be defined here.
  */
 
-import { WasmDataType, WasmIntType } from "~src/translator/wasm-ast/dataTypes";
+import { WasmIntType } from "~src/translator/wasm-ast/dataTypes";
 import { WasmModule } from "~src/translator/wasm-ast/core";
 import {
   STACK_POINTER,
@@ -16,7 +16,6 @@ import {
   REG_F64,
 } from "~src/translator/memoryUtil";
 
-import { MemoryVariableByteSize } from "~src/translator/wasm-ast/memory";
 import { ArithemeticUnaryOperator } from "~src/common/types";
 import { DataType } from "~src/parser/c-ast/dataTypes";
 import { priamryCDataTypeToWasmType } from "./dataTypeUtil";
@@ -50,14 +49,6 @@ export function arithmeticUnaryOperatorToInstruction(
     );
   }
 }
-
-// Maps wasm type to number of bytes it uses
-export const wasmTypeToSize: Record<WasmDataType, MemoryVariableByteSize> = {
-  i32: 4,
-  i64: 8,
-  f32: 4,
-  f64: 8,
-};
 
 /**
  * Creates the global wasm variables that act as psuedo-registers.
