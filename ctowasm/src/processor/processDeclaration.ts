@@ -106,7 +106,7 @@ function runInitializerChecks(dataType: DataType, initializer: Initializer) {
       initializer.type === "InitializerList" &&
       initializer.values.length > 1
     ) {
-      throw new ProcessingError("excess elements in scalar intializer"); // undefined behaviour, for not throw TODO: perhaps toggle based on flag
+      throw new ProcessingError("excess elements in scalar intializer"); // undefined behaviour, for not throw TODO(#50): perhaps toggle based on flag
     }
   } else if (dataType.type === "function") {
     throw new ProcessingError(`function cannot be initialized like a variable`);

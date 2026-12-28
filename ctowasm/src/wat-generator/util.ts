@@ -18,7 +18,7 @@ export function generateLine(line: string, indentation: number) {
 
 /**
  * Returns the appropriate memory instruction for a memory load.
- * TODO: support unsigned types in future.
+ * TODO(#52): support unsigned types in future.
  */
 export function getWasmMemoryLoadInstruction(
   varType: WasmDataType,
