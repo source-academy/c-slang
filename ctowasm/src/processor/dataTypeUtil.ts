@@ -594,15 +594,6 @@ export function checkAssignabilityOfPointers(
   );
 }
 
-export function isFieldInStruct(dataType: StructDataType, fieldTag: string) {
-  for (const field of dataType.fields) {
-    if (field.tag === fieldTag) {
-      return true;
-    }
-  }
-  return false;
-}
-
 const integerPromotableTypes = new Set([
   "unsigned char",
   "signed char",
