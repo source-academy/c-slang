@@ -8,7 +8,7 @@ export * from "./directives";
 export * from "./lex";
 export { spliceLines } from "./lineSplice";
 
-import { PPToken } from "./ppLexer";
+import { PPToken, tokenize } from "./ppLexer";
 import { MacroTable } from "./macroTable";
 import { IncludedFile, PreprocessorOptions, preprocessTokens } from "./directives";
 import { lex } from "./lex";
@@ -48,13 +48,14 @@ export const preprocessSource = (
 // a space nothing in real student source ever had (e.g. "case 1:" written with no
 // space at all) can turn previously-valid code into a parse error. The safe rule is
 // therefore "preserve the original adjacency (via hasLeadingWhitespace), except where
-// doing so would risk two tokens merging into a different one" - which only ever
-// happens at a word-character/word-character boundary (two identifiers, a number
-// running into an identifier or another number, etc.), never at a punctuator.
-const isWordChar = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_.]/.test(c);
+// doing so would risk two tokens merging into a different one".
+// Whether two token spellings written together would lex differently. A comment
+// opener is checked by hand, because the lexer would not return it as a token.
+const wouldMerge = (prev: string, cur: string, map: PositionMap): boolean =>
+  (prev.endsWith("/") && /^[/*]/.test(cur)) || tokenize(prev + cur, map)[0]?.text !== prev;
 
-const needsSeparator = (prev: PPToken, cur: PPToken): boolean =>
-  cur.hasLeadingWhitespace || (isWordChar(prev.text[prev.text.length - 1]) && isWordChar(cur.text[0]));
+const needsSeparator = (prev: PPToken, cur: PPToken, map: PositionMap): boolean =>
+  cur.hasLeadingWhitespace || wouldMerge(prev.text, cur.text, map);
 
 // A program using no directives and invoking no macros produces an output token
 // stream that's just `rawTokens` again, unchanged - in that case the reconstruction
@@ -103,7 +104,7 @@ export const renderText = (
     const line = Math.max(t.line, currentLine);
     const lineChanged = i > 0 && line !== currentLine;
     if (i > 0) {
-      const sep = lineChanged ? "\n" : needsSeparator(tokens[i - 1], t) ? " " : "";
+      const sep = lineChanged ? "\n" : needsSeparator(tokens[i - 1], t, map) ? " " : "";
       if (sep !== "") {
         parts.push(sep);
         toLogical.push(lastStart);

@@ -126,11 +126,23 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
 
   const bool = (v: boolean): bigint => (v ? ONE : ZERO);
 
+  // Above zero inside an operand that &&, || or ?: skips: it is parsed for
+  // syntax, and dividing by zero there is not an error.
+  let skipped = 0;
+  const skipIf = (skip: boolean, parse: () => bigint): bigint => {
+    if (skip) skipped++;
+    const value = parse();
+    if (skip) skipped--;
+    return value;
+  };
+  const divisionByZero = (): bigint =>
+    skipped > 0 ? ZERO : err("division by zero in #if expression");
+
   const applyBin = (op: string, l: bigint, r: bigint): bigint => {
     switch (op) {
       case "*": return l * r;
-      case "/": if (r === ZERO) return err("division by zero in #if expression"); return l / r;
-      case "%": if (r === ZERO) return err("division by zero in #if expression"); return l % r;
+      case "/": if (r === ZERO) return divisionByZero(); return l / r;
+      case "%": if (r === ZERO) return divisionByZero(); return l % r;
       case "+": return l + r;
       case "-": return l - r;
       case "<<": return l << r;
@@ -192,7 +204,9 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
       const prec = BIN_PREC[t.text];
       if (prec === undefined || prec < minPrec) break;
       i++;
-      const right = parseBinary(prec + 1);
+      const decided =
+        (t.text === "&&" && left === ZERO) || (t.text === "||" && left !== ZERO);
+      const right = skipIf(decided, () => parseBinary(prec + 1));
       left = applyBin(t.text, left, right);
     }
     return left;
@@ -202,10 +216,10 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
     const cond = parseBinary(1);
     if (peek()?.text === "?") {
       i++;
-      const thenV = parseTernary();
+      const thenV = skipIf(cond === ZERO, parseTernary);
       if (peek()?.text !== ":") return err("expected ':' in '?:' expression");
       i++;
-      const elseV = parseTernary();
+      const elseV = skipIf(cond !== ZERO, parseTernary);
       return cond !== ZERO ? thenV : elseV;
     }
     return cond;

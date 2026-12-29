@@ -248,3 +248,55 @@ describe("locals in a block inside an unbraced body", () => {
     });
   }
 });
+
+describe("adjacent punctuators around an empty macro", () => {
+  for (const [expression, value] of [
+    ["x+EMPTY+2", 3],
+    ["x-EMPTY-2", 3],
+    ["x+EMPTY+EMPTY+2", 3],
+    ["4/EMPTY*&x", 4],
+  ] as const) {
+    it(expression, () => {
+      const source = `#define EMPTY
+int main() { int x = 1; return ${expression}; }`;
+      assert.equal(run(source), value);
+    });
+  }
+});
+
+it("does not glue two < around an empty macro into a shift", () => {
+  assert.throws(() => run("#define EMPTY\nint main() { return 1<EMPTY<2; }"));
+});
+
+describe("operands a #if condition does not evaluate", () => {
+  for (const [condition, value] of [
+    ["0 && (1 / 0)", 0],
+    ["1 || (1 % 0)", 1],
+    ["1 ? 1 : (1 / 0)", 1],
+    ["0 ? (1 / 0) : 0", 0],
+    ["0 && (0 || 1 / 0)", 0],
+  ] as const) {
+    it(condition, () => {
+      const source = `#if ${condition}
+int main() { return 1; }
+#else
+int main() { return 0; }
+#endif`;
+      assert.equal(run(source), value);
+    });
+  }
+  it("still rejects a division by zero that is evaluated", () => {
+    assert.throws(
+      () => run("#if (0 && 1) || 1 / 0\n#endif\nint main() { return 0; }"),
+      /division by zero/,
+    );
+  });
+});
+
+describe("casting a void expression to void", () => {
+  for (const expression of ["(void)(void)0", "(void)f()", "(void)(void)f()"]) {
+    it(expression, () => {
+      assert.equal(run(`void f() {} int main() { ${expression}; return 0; }`), 0);
+    });
+  }
+});

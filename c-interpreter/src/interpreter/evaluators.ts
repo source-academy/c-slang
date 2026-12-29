@@ -269,7 +269,8 @@ export const ASTNodeEvaluator: {
   },
   CastExpression: (rt: Runtime, node: TypedCastExpressionNode) => {
     const { expr, targetType } = node;
-    rt.agenda.push(castInstruction(targetType, spanOf(node)));
+    // a void operand leaves nothing on the stash for the cast to take
+    if (!isVoid(expr.typeInfo)) rt.agenda.push(castInstruction(targetType, spanOf(node)));
     rt.agenda.push(expr);
   },
   AssignmentExpression: (rt: Runtime, node: TypedAssignmentExpressionNode) => {
