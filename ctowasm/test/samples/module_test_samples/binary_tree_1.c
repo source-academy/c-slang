@@ -1,7 +1,6 @@
 #include <binary_tree>
 #include <source_stdlib>
 
-// Builds a tree with two children, then prints 1, 2 and 3.
 int main() {
   void *left = make_tree(2, make_empty_tree(), make_empty_tree());
   void *right = make_tree(3, make_empty_tree(), make_empty_tree());
