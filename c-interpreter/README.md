@@ -4,7 +4,6 @@ A C parser+interpreter+visualizer written in JS that runs in the browser.
 
 Workflow inspired by https://github.com/felixhao28/JSCPP
 
-- `grunt` to watch & build
 - `yarn build` to build
 - `yarn test` to run tests
 
