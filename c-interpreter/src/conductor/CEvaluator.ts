@@ -37,6 +37,12 @@ export default class CEvaluator extends BasicEvaluator {
     super(conductor);
   }
 
+  // The host shows each message on its own line, so the newline that ends a
+  // print is left off.
+  private sendLines(text: string): void {
+    this.conductor.sendOutput(text.replace(/\n$/, ""));
+  }
+
   async evaluateChunk(chunk: string): Promise<number | undefined> {
     this.conductor.updateStatus(RunnerStatus.RUNNING, true);
     try {
@@ -69,14 +75,14 @@ export default class CEvaluator extends BasicEvaluator {
         while (rt.exitCode === undefined) {
           rt.next();
           if (rt.stdout.length > sentLength) {
-            this.conductor.sendOutput(rt.stdout.slice(sentLength));
+            this.sendLines(rt.stdout.slice(sentLength));
             sentLength = rt.stdout.length;
           }
         }
       } catch (e) {
         // Flush whatever output the failing step produced before it crashed, so it isn't lost.
         if (rt.stdout.length > sentLength) {
-          this.conductor.sendOutput(rt.stdout.slice(sentLength));
+          this.sendLines(rt.stdout.slice(sentLength));
         }
         throw toRuntimeError(e);
       }

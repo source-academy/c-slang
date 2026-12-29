@@ -73,13 +73,21 @@ async function testValidProgram() {
   const output = log.find((e) => e.type === "output");
   const result = log.find((e) => e.type === "result");
   assert.ok(output, "expected an output message");
-  assert.equal(output!.m, "42\n");
+  assert.equal(output!.m, "42");
   assert.ok(result, "expected a result message");
   assert.equal(result!.r, 7);
   assert.ok(
     !log.some((e) => e.type === "error"),
     "a valid program should not send an error",
   );
+}
+
+async function testOneMessagePerPrint() {
+  const log = await evaluate(`int main() { print(1); print("a\\nb"); print(2); return 0; }`);
+  const output = log.filter((e) => e.type === "output").map((e) => e.m);
+  assert.equal(output.length, 3);
+  assert.ok(output.every((m) => !(m as string).endsWith("\n")), "no trailing newline");
+  assert.deepEqual([output[0], output[2]], ["1", "2"]);
 }
 
 async function testSyntaxError() {
@@ -158,6 +166,7 @@ async function main() {
     ["string library fixtures run through Conductor", testStringLibrary],
     ["an unsequenced conflict is reported as a runtime error", testUnsequencedAccessIsARuntimeError],
     ["status is toggled around evaluation", testStatusUpdatesBracketEvaluation],
+    ["each print is one message, without its newline", testOneMessagePerPrint],
   ];
 
   let failures = 0;
