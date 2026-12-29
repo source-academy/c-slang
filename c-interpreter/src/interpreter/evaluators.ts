@@ -1143,6 +1143,14 @@ export const instructionEvaluator: {
     const n = bytesToBigint(o.bytes, isSigned(o.typeInfo), rt.config.endianness);
 
     const startIdx = findSwitchStartIndex(stmts, n);
+    // (6.8.4.2) a declaration jumped over still declares its object, which
+    // stays uninitialised.
+    for (const skipped of stmts.slice(0, startIdx)) {
+      if (skipped.type !== "Declaration") continue;
+      for (const declarator of skipped.declaratorList) {
+        ASTNodeEvaluator.InitDeclarator(rt, { ...declarator, initializer: null }, false);
+      }
+    }
     for (let i = stmts.length - 1; i >= startIdx; i--) {
       rt.agenda.push(stmts[i]);
     }

@@ -6,7 +6,6 @@ import {
   isStructSpecifier,
   isTypeSpecifier,
   isTypeQualifier,
-  isTypedIntegerConstant,
   isStaticAssertDeclaration,
 } from "./../ast/types";
 import {
@@ -16,8 +15,8 @@ import {
   IdentifierDeclaratorPart,
   TypedExpression,
   isIdentifierDeclaratorPart,
-  isTypedPrimaryExprConstant,
 } from "../ast/types";
+import { evaluateIntegerConstantExpression } from "./constant-expressions";
 import {
   constructStructFromSpecifier,
   getTypeInfoFromSpecifiers,
@@ -28,6 +27,7 @@ import {
   TypeInfo,
   constQualified,
   containsConst,
+  isIntegerType,
   unqualified,
   array,
   functionType,
@@ -164,12 +164,15 @@ export const isModifiableLvalue = (t: ExpressionTypeInfo): boolean => {
   );
 };
 
+// (6.3.2.3p3) an integer constant expression with the value 0
 export const isNullPtrConst = (expr: TypedExpression): boolean => {
-  return (
-    isTypedPrimaryExprConstant(expr) &&
-    isTypedIntegerConstant(expr.value) &&
-    expr.value.value === BigInt(0)
-  );
+  if (!isIntegerType(expr.typeInfo)) return false;
+  try {
+    return evaluateIntegerConstantExpression(expr).value === BigInt(0);
+  } catch {
+    // not a constant expression
+    return false;
+  }
 };
 
 export const discardsPointedToConst = (
