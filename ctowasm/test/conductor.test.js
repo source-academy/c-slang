@@ -13,13 +13,14 @@ const BUNDLE = path.resolve(
 );
 
 // Runs the bundle with what a browser's worker has: self, and no require, process
-// or module for its libraries to find.
+// or module for its libraries to find. The frontend starts a module worker, so the
+// bundle runs in strict mode.
 const WORKER = `
 const { parentPort, workerData } = require("worker_threads");
 const code = require("fs").readFileSync(workerData, "utf8");
 const importScripts = () => {};
 parentPort.location = { href: "https://example.org/evaluator.js" };
-new Function("require", "process", "module", "self", "importScripts", code)(
+new Function("require", "process", "module", "self", "importScripts", '"use strict";' + code)(
   undefined, undefined, undefined, parentPort, importScripts,
 );
 `;
