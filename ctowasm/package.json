@@ -49,7 +49,7 @@
   },
   "scripts": {
     "build": "yarn clean-dist && yarn gen-parsers && parcel build --no-cache",
-    "build:conductor": "yarn gen-parsers && esbuild src/conductor/entry.ts --tsconfig=src/conductor/tsconfig.bundle.json --bundle --format=iife --platform=browser --minify --sourcemap --external:fs --external:path --outfile=dist/conductor/CCompilerEvaluator.js",
+    "build:conductor": "yarn gen-parsers && esbuild src/conductor/entry.ts --banner:js=\"var f,v;\" --bundle --format=iife --platform=browser --minify --sourcemap --external:fs --external:path --outfile=dist/conductor/CCompilerEvaluator.js",
     "lint": "eslint . --fix",
     "prettify": "prettier . --write",
     "compile": "yarn build && node cmd.js compile",
