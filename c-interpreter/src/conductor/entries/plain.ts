@@ -5,6 +5,9 @@ import CEvaluator from "../CEvaluator";
 
 const { runnerPlugin, conduit } = initialise(CEvaluator);
 
-declare const self: any;
+declare const self: {
+  cVizRunnerPlugin: typeof runnerPlugin;
+  cVizConduit: typeof conduit;
+};
 self.cVizRunnerPlugin = runnerPlugin;
 self.cVizConduit = conduit;

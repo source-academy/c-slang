@@ -277,6 +277,7 @@ export class SymbolTable {
   }
 
   hasSymbol(name: string): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- walks up the scope chain
     let curr: SymbolTable | null = this;
     while (curr !== null) {
       if (name in curr.symbols) {
@@ -295,6 +296,7 @@ export class SymbolTable {
    * Look up the symbol starting from the lowest symbol table (most recent).
    */
   getSymbolEntry(name: string): SymbolEntry {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- walks up the scope chain
     let curr: SymbolTable | null = this;
     while (curr !== null) {
       if (name in curr.symbols) {

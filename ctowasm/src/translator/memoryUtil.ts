@@ -43,11 +43,6 @@ export const heapPointerGetNode: WasmGlobalGet = {
   name: HEAP_POINTER,
 };
 
-const reg1GetNode: WasmGlobalGet = {
-  type: "GlobalGet",
-  name: REG_1,
-};
-
 // Returns the wasm ast node for setting base pointer to the value of an expression
 function getBasePointerSetNode(value: WasmExpression): WasmStatement {
   return {

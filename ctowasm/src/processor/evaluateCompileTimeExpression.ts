@@ -23,10 +23,11 @@ export function performBinaryOperation<T extends number | bigint>(
   operator: BinaryOperator,
   b: T,
 ): T;
+// TypeScript rejects arithmetic on a number | bigint union.
 export function performBinaryOperation(
-  a: any,
+  a: any, // eslint-disable-line @typescript-eslint/no-explicit-any
   operator: BinaryOperator,
-  b: any,
+  b: any, // eslint-disable-line @typescript-eslint/no-explicit-any
 ) {
   switch (operator) {
     // arithmetic operators
@@ -76,6 +77,8 @@ export function performUnaryOperation<T extends number | bigint>(
   a: T,
   operator: UnaryOperator,
 ): T;
+// TypeScript rejects arithmetic on a number | bigint union.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function performUnaryOperation(a: any, operator: UnaryOperator) {
   switch (operator) {
     // Arithmetic unary opreators

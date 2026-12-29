@@ -21,16 +21,10 @@ export default function parse(
   moduleRepository: ModuleRepository,
 ) {
   try {
-    // eslint-disable-next-line
-    // @ts-ignore
     parser.moduleRepository = moduleRepository; // make moduleRepository available to parser object
     const preprocessedOutput = preprocessor.parse(sourceCode);
-    // eslint-disable-next-line
-    // @ts-ignore
     lexer.falseNewlinePositions = preprocessor.falseNewlinePositions;
     const lexedOutput = lexer.parse(preprocessedOutput);
-    // eslint-disable-next-line
-    // @ts-ignore
     parser.tokenPositions = lexer.tokenPositions;
 
     try {
@@ -54,10 +48,12 @@ export default function parse(
       // catch syntax errors detected by peggy js
       // or any error that required immediately ending of parsing
       if ("location" in (e as object)) {
+        const { message, location } = e as {
+          message: string;
+          location: Position;
+        };
         // parser locations from syntax errors (or any thrown immediate errors) need to be adjusted
-        if (
-          !(lexer as any).tokenPositions.has((e as any).location.start.offset)
-        ) {
+        if (!lexer.tokenPositions.has(location.start.offset)) {
           // in case the location was a artificial whitespace separating tokens
           throw new ParserCompilationErrors(sourceCode, [
             {
@@ -70,18 +66,13 @@ export default function parse(
           ]);
         }
         const adjustedLocation = {
-          start: (lexer as any).tokenPositions.get(
-            (e as any).location.start.offset,
-          ).start,
-          end: (lexer as any).tokenPositions.get(
-            Math.max(
-              (e as any).location.start.offset,
-              (e as any).location.end.offset - 1,
-            ),
-          ).end,
+          start: lexer.tokenPositions.get(location.start.offset)!.start,
+          end: lexer.tokenPositions.get(
+            Math.max(location.start.offset, location.end.offset - 1),
+          )!.end,
         };
         throw new ParserCompilationErrors(sourceCode, [
-          { message: (e as any).message, position: adjustedLocation },
+          { message, position: adjustedLocation },
         ]);
       }
       throw e;
@@ -92,8 +83,12 @@ export default function parse(
       !(e instanceof ParserCompilationErrors) &&
       "location" in (e as object)
     ) {
+      const { message, location } = e as {
+        message: string;
+        location: Position;
+      };
       throw new ParserCompilationErrors(sourceCode, [
-        { message: (e as any).message, position: (e as any).location },
+        { message, position: location },
       ]);
     }
     throw e;

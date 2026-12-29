@@ -4,7 +4,7 @@
   "description": "Browser-based Typescript compiler from C to Webassembly",
   "repository": "git@github.com:source-academy/c-slang.git",
   "author": "benmurphyy <47269122+benmurphyy@users.noreply.github.com>",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "source": "src/index.ts",
   "main": "dist/index.js",
@@ -50,7 +50,8 @@
   "scripts": {
     "build": "yarn clean-dist && yarn gen-parsers && parcel build --no-cache",
     "build:conductor": "yarn gen-parsers && esbuild src/conductor/entry.ts --banner:js=\"var f,v;\" --bundle --format=iife --platform=browser --minify --sourcemap --external:fs --external:path --outfile=dist/conductor/CCompilerEvaluator.js",
-    "lint": "eslint . --fix",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
     "prettify": "prettier . --write",
     "compile": "yarn build && node cmd.js compile",
     "compile-run": "yarn build && node cmd.js compile-run",

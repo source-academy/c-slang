@@ -8,5 +8,6 @@ dist
 .parcel-cache
 cmd.js
 src/modules
+src/parser/peggyjs/*.js
 jest.config.ts
 babel.config.js
