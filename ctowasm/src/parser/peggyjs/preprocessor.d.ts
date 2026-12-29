@@ -1,2 +1,5 @@
-import { Position } from "~src/parser/c-ast/misc";
-export function parse(input: string): string;
+declare const preprocessor: {
+  parse(input: string): string;
+  falseNewlinePositions: number[];
+};
+export default preprocessor;

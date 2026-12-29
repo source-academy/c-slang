@@ -145,17 +145,18 @@ export class UnsupportedFeatureError extends Error {
 /**
  * Convert aribtrary object to json string. Needed to support bigints.
  */
-export function toJson(obj: any) {
+export function toJson(obj: unknown) {
   const clone = structuredClone(obj);
-  function recursionHelper(obj: any) {
-    if ((typeof obj !== "object" && !Array.isArray(obj)) || obj === null) {
+  function recursionHelper(value: unknown) {
+    if (typeof value !== "object" || value === null) {
       return;
     }
-    for (const fieldName of Object.keys(obj)) {
-      if (typeof obj[fieldName] === "bigint") {
-        obj[fieldName] = obj[fieldName].toString() + "n"; // stringify bigints first
+    const fields = value as Record<string, unknown>;
+    for (const [fieldName, field] of Object.entries(fields)) {
+      if (typeof field === "bigint") {
+        fields[fieldName] = field.toString() + "n"; // stringify bigints first
       } else {
-        recursionHelper(obj[fieldName]);
+        recursionHelper(field);
       }
     }
   }

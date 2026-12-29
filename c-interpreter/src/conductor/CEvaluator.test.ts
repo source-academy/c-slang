@@ -7,6 +7,7 @@
  * into one file, gets this to actually execute. See CEvaluator.ts's header comment for the full
  * CommonJS/ESM story.
  */
+import type { IRunnerPlugin } from "@sourceacademy/conductor/runner";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import CEvaluator from "./CEvaluator";
@@ -21,12 +22,18 @@ function makeMockConductor() {
   const conductor = {
     log,
     requestFile: async () => undefined,
-    requestChunk: async () => ({ chunk: "" }) as any,
+    requestChunk: async () => ({ chunk: "" }),
     requestInput: async () => "",
     tryRequestInput: () => undefined,
     sendOutput: (m: string) => log.push({ type: "output", m }),
     sendResult: (r: unknown) => log.push({ type: "result", r }),
-    sendError: (e: any) =>
+    sendError: (e?: {
+      name?: string;
+      errorType?: unknown;
+      message?: string;
+      line?: number;
+      column?: number;
+    }) =>
       log.push({
         type: "error",
         name: e?.name,
@@ -40,11 +47,11 @@ function makeMockConductor() {
     hostQueryPluginResolutions: async () => ({}),
     registerPlugin: (() => {
       throw new Error("not used in this test");
-    }) as any,
+    }),
     unregisterPlugin: () => {},
     registerModule: (() => {
       throw new Error("not used in this test");
-    }) as any,
+    }),
     unregisterModule: () => {},
     importAndRegisterExternalPlugin: async () => {
       throw new Error("not used in this test");
@@ -58,7 +65,7 @@ function makeMockConductor() {
 
 async function evaluate(source: string) {
   const conductor = makeMockConductor();
-  const ev = new CEvaluator(conductor as any);
+  const ev = new CEvaluator(conductor as unknown as IRunnerPlugin);
   const result = await ev.evaluateChunk(source);
   assert.ok(!conductor.log.some(e => e.type === "result"), "the runner sends the returned result");
   if (result !== undefined) conductor.log.push({ type: "result", r: result });

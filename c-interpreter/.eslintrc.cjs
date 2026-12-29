@@ -11,5 +11,5 @@ module.exports = {
   env: {
     node: true,
   },
-  ignorePatterns: ["cparser.js", "src/*.js", "src/*.cjs"],
+  ignorePatterns: ["cparser.js", "src/*.js", "src/*.cjs", "dist", ".conductor-test-bundle.mjs"],
 };

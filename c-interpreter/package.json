@@ -24,6 +24,7 @@
     "format": "npx prettier . --write",
     "test": "yarn gen-parser && TS_NODE_PROJECT='./tsconfig.test.json' mocha --require ts-node/register test/test.ts",
     "test:conductor": "yarn gen-parser && esbuild src/conductor/CEvaluator.test.ts --bundle --platform=node --format=esm --outfile=.conductor-test-bundle.mjs && node .conductor-test-bundle.mjs",
+    "lint": "eslint . --max-warnings 0",
     "gen-parser": "pegjs -o src/cparser.js parsers/cparser.pegjs"
   },
   "repository": {
@@ -31,7 +32,7 @@
     "url": "git+https://github.com/caipng/c-viz.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/caipng/c-viz/issues"
   },

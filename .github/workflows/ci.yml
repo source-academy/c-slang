@@ -24,6 +24,7 @@ jobs:
           cache: yarn
           cache-dependency-path: c-interpreter/yarn.lock
       - run: yarn install --frozen-lockfile
+      - run: yarn lint
       - run: yarn test
       - run: yarn test:conductor
       - run: yarn build:conductor
@@ -42,6 +43,7 @@ jobs:
           cache: yarn
           cache-dependency-path: ctowasm/yarn.lock
       - run: yarn install --frozen-lockfile
+      - run: yarn lint
       # Builds both the library and the evaluator bundle first.
       - run: yarn test
       - run: yarn run check
