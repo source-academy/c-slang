@@ -1,0 +1,76 @@
+{
+  "name": "c-interpreter",
+  "version": "0.1.2",
+  "description": "",
+  "nyc": {
+    "extension": [
+      ".ts",
+      ".tsx"
+    ],
+    "include": [
+      "src"
+    ],
+    "exclude": [
+      "**/*.d.ts"
+    ],
+    "reporter": [
+      "text"
+    ],
+    "all": true
+  },
+  "scripts": {
+    "build": "yarn build:conductor",
+    "build:conductor": "yarn gen-parser && rollup -c rollup.conductor.config.mjs",
+    "format": "npx prettier . --write",
+    "test": "yarn gen-parser && TS_NODE_PROJECT='./tsconfig.test.json' mocha --require ts-node/register test/test.ts",
+    "test:conductor": "yarn gen-parser && esbuild src/conductor/CEvaluator.test.ts --bundle --platform=node --format=esm --outfile=.conductor-test-bundle.mjs && node .conductor-test-bundle.mjs",
+    "gen-parser": "pegjs -o src/cparser.js parsers/cparser.pegjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caipng/c-viz.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/caipng/c-viz/issues"
+  },
+  "homepage": "https://github.com/caipng/c-viz#readme",
+  "dependencies": {
+    "@sourceacademy/conductor": "^1.0.1",
+    "lodash": "^4.17.21",
+    "pegjs-util": "^1.4.21"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.0",
+    "@rollup/plugin-typescript": "^12.3.0",
+    "@types/chai": "^4.3.6",
+    "@types/js-yaml": "^4.0.5",
+    "@types/lodash": "^4.14.199",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^20.6.0",
+    "@types/pegjs": "^0.10.3",
+    "@typescript-eslint/eslint-plugin": "^6.18.1",
+    "@typescript-eslint/parser": "^6.18.1",
+    "chai": "^4.3.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.0.0",
+    "js-yaml": "^4.1.0",
+    "mocha": "^10.2.0",
+    "nyc": "^15.1.0",
+    "pegjs": "^0.10.0",
+    "prettier": "3.0.3",
+    "rollup": "^4.63.2",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.1",
+    "tslib": "^2.6.2",
+    "typescript": "^5.3.3"
+  },
+  "resolutions": {
+    "**/@typescript-eslint/typescript-estree/minimatch": "^9.0.7",
+    "mocha/serialize-javascript": "^7.0.3"
+  }
+}

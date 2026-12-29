@@ -1,8 +1,9 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { ModulesGlobalConfig, SharedWasmGlobalVariables } from "~src/modules";
 import { voidDataType } from "~src/modules/constants";
 import {
   freeFunction,
-  mallocFunction,
+  mallocFunction, MemoryBlock,
 } from "~src/modules/source_stdlib/memory";
 import wrapFunctionPtrCall from "~src/modules/stackFrameUtils";
 import { Module, ModuleFunction, StackFrameArg } from "~src/modules/types";
@@ -24,10 +25,13 @@ export class PixAndFlixLibrary extends Module {
   constructor(
     memory: WebAssembly.Memory,
     functionTable: WebAssembly.Table,
+    allocatedBlocks: Map<number, number>,
+    freeList: MemoryBlock[],
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {
-    super(memory, functionTable, config, sharedWasmGlobalVariables);
+    super(memory, functionTable, allocatedBlocks, freeList, objectReferenceRegistry, config, sharedWasmGlobalVariables);
     this.sharedWasmGlobalVariables = sharedWasmGlobalVariables;
     this.moduleDeclaredStructs = [];
     this.moduleFunctions = {

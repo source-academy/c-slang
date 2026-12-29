@@ -1,0 +1,1607 @@
+---
+sizeof-identifiers:
+  file: "sizeof-identifiers.c"
+  cases:
+    - out: "1"
+      desc: "scalar and pointer identifiers"
+sizeof-subscripts:
+  file: "sizeof-subscripts.c"
+  cases:
+    - out: "1"
+      desc: "array identifiers and subscript expressions"
+sizeof-calls-enumerators:
+  file: "sizeof-calls-enumerators.c"
+  cases:
+    - out: "1"
+      desc: "function calls and enumerators"
+sizeof-unevaluated:
+  file: "sizeof-unevaluated.c"
+  cases:
+    - out: "1"
+      desc: "unevaluated operands and array parameters"
+sizeof-types-casts:
+  file: "sizeof-types-casts.c"
+  cases:
+    - out: "1"
+      desc: "type names and casts"
+sizeof-typedef-declarator-order:
+  file: "sizeof-typedef-declarator-order.c"
+  cases:
+    - out: "1"
+      desc: "typedef visible in the next declarator"
+sizeof-separate-namespaces:
+  file: "sizeof-separate-namespaces.c"
+  cases:
+    - out: "1"
+      desc: "tags and members do not hide typedefs"
+sizeof-prototype-scope:
+  file: "sizeof-prototype-scope.c"
+  cases:
+    - out: "1"
+      desc: "prototype parameter scope does not escape"
+sizeof-nested-prototype-scope:
+  file: "sizeof-nested-prototype-scope.c"
+  cases:
+    - out: "1"
+      desc: "nested prototype scope does not hide a later parameter type"
+sizeof-local-shadow:
+  file: "sizeof-local-shadow.c"
+  cases:
+    - out: "1"
+      desc: "local variable hides typedef"
+sizeof-parameter-shadow:
+  file: "sizeof-parameter-shadow.c"
+  cases:
+    - out: "1"
+      desc: "parameter hides typedef"
+sizeof-enumerator-shadow:
+  file: "sizeof-enumerator-shadow.c"
+  cases:
+    - out: "1"
+      desc: "enumerator hides typedef"
+sizeof-for-scope:
+  file: "sizeof-for-scope.c"
+  cases:
+    - out: "1"
+      desc: "for scope restores typedef"
+sizeof-block-scope:
+  file: "sizeof-block-scope.c"
+  cases:
+    - out: "1"
+      desc: "block scope restores typedef"
+sizeof-restore-typedef:
+  file: "sizeof-restore-typedef.c"
+  cases:
+    - out: "1"
+      desc: "leaving an ordinary binding restores typedef declarations"
+sizeof-own-initializers:
+  file: "sizeof-own-initializers.c"
+  cases:
+    - out: "1"
+      desc: "own initializer and consecutive declarators"
+sizeof-initializer-shadow:
+  file: "sizeof-initializer-shadow.c"
+  cases:
+    - out: "1"
+      desc: "own initializer hides outer typedef"
+sizeof-inferred-arrays:
+  file: "sizeof-inferred-arrays.c"
+  cases:
+    - out: "1"
+      desc: "inferred arrays complete after initialization"
+sizeof-declaration-rollback:
+  file: "sizeof-declaration-rollback.c"
+  cases:
+    - out: "1"
+      desc: "speculative function definition restores declaration state"
+sizeof-assignment-rollback:
+  file: "sizeof-assignment-rollback.c"
+  cases:
+    - out: "1"
+      desc: "speculative assignment restores enum bindings"
+sizeof-cast-rollback:
+  file: "sizeof-cast-rollback.c"
+  cases:
+    - out: "1"
+      desc: "speculative compound literal restores enum bindings before a cast"
+sizeof-fresh-identifier:
+  file: "sizeof-fresh-identifier.c"
+  cases:
+    - out: "1"
+      desc: "a fresh parse resolves an ordinary identifier named Lost"
+member-address-matrix:
+  file: "member-address-matrix.c"
+  cases:
+    - out: "0"
+      stdout: "0.6800000071525574\n"
+      desc: "read and update one initialized element of a struct's float matrix"
+member-address-nested:
+  file: "member-address-nested.c"
+  cases:
+    - out: "1"
+      stdout: "5.5\n"
+      desc: "nested struct/union lvalues use the correct member addresses and offsets"
+member-address-side-effects:
+  file: "member-address-side-effects.c"
+  cases:
+    - out: "1"
+      stdout: "2.5\n3.25\n"
+      desc: "evaluate subscript and dereference bases once for member reads and writes"
+member-temporary-values:
+  file: "member-temporary-values.c"
+  cases:
+    - out: "1"
+      stdout: "1.25\n3.75\n3.75\n3.75\n"
+      desc: "members of returned, assigned, conditional, and comma struct values retain temporary semantics"
+const-aggregate-array-reads:
+  file: "const-aggregate-array-reads.c"
+  cases:
+    - out: "1"
+      stdout: "4.5\n7.5\n8\n11.25\n3.75\n"
+      desc: "member evaluation preserves const array elements through dot, arrow, and nested aggregates"
+floating-display-scalars:
+  file: "floating-display-scalars.c"
+  cases:
+    - out: "1"
+      stdout: "1.5\n2.5\n0.10000000149011612\n0.1\n9.125\n1e+30\n1e-30\n1.401298464324817e-45\n5e-324\n"
+      desc: "print stored floating precision, exponents, subnormals, const values, and long double"
+floating-display-specials:
+  file: "floating-display-specials.c"
+  cases:
+    - out: "1"
+      stdout: "0\n-0\n0\n-0\nInfinity\n-Infinity\nNaN\nInfinity\n-Infinity\nNaN\n-0\n"
+      desc: "print signed zeros and exceptional results for both floating precisions"
+floating-display-aggregates:
+  file: "floating-display-aggregates.c"
+  cases:
+    - out: "1"
+      stdout: "Pair{1.5, 2.5}\nSample{'A', Pair{-0, 2.5}, [1.1, 2.2], [[1.25, -0], [3.5, 4.75]]}\nAlias{6.25, 6.25}\n{0.10000000149011612, -0}\n"
+      desc: "recursive floating formatting in padded structs, const aggregates, arrays, and unions"
+floating-aggregate-interop:
+  file: "floating-aggregate-interop.c"
+  cases:
+    - out: "1"
+      stdout: "Pair{4, 9}\n8.5\n"
+      desc: "floating aggregate copies, parameters, returns, array stride, and interior union members"
+floating-pointer-interop:
+  file: "floating-pointer-interop.c"
+  cases:
+    - out: "1"
+      stdout: "1.25\n3\n6.25\nNULL\n"
+      desc: "float/double pointer arithmetic, const reads, void-pointer round trips, and heap storage"
+floating-unary:
+  file: "floating-unary.c"
+  cases:
+    - out: "1"
+      stdout: "-1.25\n-Infinity\n"
+      desc: "unary signs preserve floating types and handle subnormal and exceptional values"
+floating-unary-zero:
+  file: "floating-unary-zero.c"
+  cases:
+    - out: "1"
+      desc: "inspect signed-zero bytes, unary plus preservation, and double negation"
+floating-updates-float:
+  file: "floating-updates-float.c"
+  cases:
+    - out: "1"
+      desc: "float prefix/postfix increment/decrement results, stores, and unevaluated sizeof"
+floating-updates-double:
+  file: "floating-updates-double.c"
+  cases:
+    - out: "1"
+      desc: "double prefix/postfix increment/decrement results, stores, and unevaluated sizeof"
+floating-update-rounding:
+  file: "floating-update-rounding.c"
+  cases:
+    - out: "1"
+      desc: "float32 rounding, signed zero in the old value, infinity, and NaN updates"
+floating-update-side-effects:
+  file: "floating-update-side-effects.c"
+  cases:
+    - out: "1"
+      desc: "evaluate subscript and function-call update destinations exactly once"
+floating-compound-double:
+  file: "floating-compound-double.c"
+  cases:
+    - out: "1"
+      desc: "all four floating compound operators and IEEE division/NaN results"
+floating-compound-float:
+  file: "floating-compound-float.c"
+  cases:
+    - out: "1"
+      desc: "float compound operations convert operands and round back to float storage"
+floating-compound-integer:
+  file: "floating-compound-integer.c"
+  cases:
+    - out: "1"
+      desc: "mixed compound operations narrow back to signed, unsigned, and bool destinations"
+floating-logical:
+  file: "floating-logical.c"
+  cases:
+    - out: "1"
+      desc: "logical results are int; both zeros are false and fractions/NaN/infinity are true"
+floating-short-circuit:
+  file: "floating-short-circuit.c"
+  cases:
+    - out: "1"
+      desc: "floating short circuit skips side effects and integer division by zero"
+floating-conditions:
+  file: "floating-conditions.c"
+  cases:
+    - out: "1"
+      desc: "if and conditional expressions use numeric floating truth values"
+floating-loop-conditions:
+  file: "floating-loop-conditions.c"
+  cases:
+    - out: "1"
+      desc: "while/do/for conditions handle signed zero, fractions, and NaN"
+scalar-logical-update-regression:
+  file: "scalar-logical-update-regression.c"
+  cases:
+    - out: "1"
+      desc: "logical negation produces int for narrow integers and pointers; integer/pointer updates remain correct"
+floating-casts-to-integer:
+  file: "floating-casts-to-integer.c"
+  cases:
+    - out: "1"
+      desc: "truncate positive and negative fractions toward zero across integer types"
+floating-casts-to-floating:
+  file: "floating-casts-to-floating.c"
+  cases:
+    - out: "1"
+      desc: "integer casts, float/double rounding, and direct 64-bit integer-to-float conversion"
+floating-conversion-limits:
+  file: "floating-conversion-limits.c"
+  cases:
+    - out: "1"
+      desc: "signed minima, largest representable values, and range checking after truncation"
+floating-conversion-bool:
+  file: "floating-conversion-bool.c"
+  cases:
+    - out: "1"
+      desc: "bool conversion of fractions, both zeros, NaN, and infinity through explicit and implicit paths"
+floating-initialization:
+  file: "floating-initialization.c"
+  cases:
+    - out: "1"
+      desc: "global/local/const/scalar-brace initialization and static floating zero initialization"
+floating-assignment:
+  file: "floating-assignment.c"
+  cases:
+    - out: "1"
+      desc: "narrowing/widening stores, assignment result values, chains, indirection, and self-assignment"
+floating-function-conversions:
+  file: "floating-function-conversions.c"
+  cases:
+    - out: "1"
+      desc: "parameter and return conversions across integer, float, and double types"
+floating-conditional-conversions:
+  file: "floating-conditional-conversions.c"
+  cases:
+    - out: "1"
+      desc: "both conditional branches convert to the common type; unselected branches stay unevaluated"
+floating-conversion-specials:
+  file: "floating-conversion-specials.c"
+  cases:
+    - out: "1"
+      stdout: "Infinity\n-Infinity\nInfinity\n-Infinity\n"
+      desc: "IEEE narrowing overflow, signed zero, NaNs, subnormals, and casts to void"
+floating-conversion-storage:
+  file: "floating-conversion-storage.c"
+  cases:
+    - out: "1"
+      desc: "converted stores in arrays, structs, unions, and heap objects preserve memory checks"
+integer-minimum-regression:
+  file: "integer-minimum-regression.c"
+  cases:
+    - out: "1"
+      desc: "two's-complement signed minima stay representable through initialization and integer conversions"
+floating-cast-out-of-range:
+  file: "floating-cast-out-of-range.c"
+  cases:
+    - fail: true
+      desc: "converting an out-of-range floating value to int is diagnosed"
+floating-addition:
+  file: "floating-addition.c"
+  cases:
+    - out: "1"
+      stdout: "3.75\n"
+      desc: "float/double addition and mixed operands in both orders"
+floating-subtraction:
+  file: "floating-subtraction.c"
+  cases:
+    - out: "1"
+      stdout: "-1.5\n"
+      desc: "float/double subtraction and mixed operands in both orders"
+floating-multiplication:
+  file: "floating-multiplication.c"
+  cases:
+    - out: "1"
+      stdout: "3.75\n"
+      desc: "float/double multiplication and mixed operands in both orders"
+floating-division:
+  file: "floating-division.c"
+  cases:
+    - out: "1"
+      stdout: "0.10000000149011612\n"
+      desc: "float/double division, integer operands, and rounded fractional results"
+floating-common-types:
+  file: "floating-common-types.c"
+  cases:
+    - out: "1"
+      desc: "result sizes, double precedence, integer ranks, bool, and enum operands"
+floating-rounding:
+  file: "floating-rounding.c"
+  cases:
+    - out: "1"
+      desc: "round operands before arithmetic/comparisons and float results after each operation"
+floating-large-integers:
+  file: "floating-large-integers.c"
+  cases:
+    - out: "1"
+      desc: "64-bit integer conversion, halfway cases, signs, and unsigned maximum"
+floating-comparisons:
+  file: "floating-comparisons.c"
+  cases:
+    - out: "1"
+      desc: "all six comparisons with mixed types and signed zero"
+floating-exceptional:
+  file: "floating-exceptional.c"
+  cases:
+    - out: "1"
+      stdout: "Infinity\n-Infinity\nNaN\nInfinity\nInfinity\n-Infinity\n"
+      desc: "IEEE zero division/overflow policy, signed zero, and unordered NaN comparisons"
+arithmetic-integer-regression:
+  file: "arithmetic-integer-regression.c"
+  cases:
+    - out: "1"
+      desc: "signed/unsigned equality keeps common conversions; integer and pointer operators unchanged"
+floating-literal-decimals:
+  file: "floating-literal-decimals.c"
+  cases:
+    - out: "1"
+      stdout: "3.14\n0.5\n5\n0.125\n"
+      desc: "decimal fractions, omitted leading or trailing digits, and discarded values"
+floating-literal-exponents:
+  file: "floating-literal-exponents.c"
+  cases:
+    - out: "1"
+      stdout: "10000000000\n1e-10\n2500\n5\n0.5\n1\n"
+      desc: "exponent case, signs, and fractional exponent forms"
+floating-literal-suffixes:
+  file: "floating-literal-suffixes.c"
+  cases:
+    - out: "1"
+      stdout: "1.5\n0.5\n100\n5\n1.5\n1.5\n"
+      desc: "f/F select float; l/L select the long double alias"
+floating-literal-precision:
+  file: "floating-literal-precision.c"
+  cases:
+    - out: "1"
+      stdout: "0.10000000149011612\n0.1\n16777216\n16777217\n1.401298464324817e-45\n5e-324\n0\n"
+      desc: "float32 rounding, float64 precision, subnormals, and zero"
+floating-keyword-boundaries:
+  file: "floating-keyword-boundaries.c"
+  cases:
+    - out: "1"
+      desc: "double pointer declarations, do loops, and identifiers beginning with keywords"
+floating-type-keywords:
+  file: "floating-type-keywords.c"
+  cases:
+    - out: "1"
+      desc: "floating keywords, typedefs, const arrays, and unevaluated pointer dereference"
+union-layout:
+  file: "union-layout.c"
+  cases:
+    - out: "1"
+      desc: "overlapping members, alignment padding, array stride, and ordinary struct layout"
+union-storage:
+  file: "union-storage.c"
+  cases:
+    - out: "1"
+      desc: "scalar and byte-array views share storage without tracking an active member"
+union-nested:
+  file: "union-nested.c"
+  cases:
+    - out: "1"
+      desc: "non-first aggregate members remain addressable at every nested offset"
+union-initializers:
+  file: "union-initializers.c"
+  cases:
+    - out: "1"
+      desc: "first and designated members, strings, nested fields, and later overrides"
+union-copy-functions:
+  file: "union-copy-functions.c"
+  cases:
+    - out: "1"
+      desc: "union values copy through initialization, assignment, parameters, and returns"
+union-const:
+  file: "union-const.c"
+  cases:
+    - out: "1"
+      desc: "const union reads and mutable alternatives overlapping const members"
+union-tags:
+  file: "union-tags.c"
+  cases:
+    - out: "1"
+      desc: "forward completion, tag reuse, typedefs, and block scope tag definitions"
+union-lifetime:
+  file: "union-lifetime.c"
+  cases:
+    - out: "1"
+      desc: "partial initialization and const protection survive loop and call reuse"
+union-heap:
+  file: "union-heap.c"
+  cases:
+    - out: "1"
+      desc: "whole union stores establish all overlapping member types on allocated memory"
+union-struct-regression:
+  file: "union-struct-regression.c"
+  cases:
+    - out: "1"
+      desc: "struct initialization, zero filling, and designated overrides stay correct"
+const-basic:
+  file: "const-basic.c"
+  cases:
+    - out: "1"
+      desc: "scalar initialization, duplicate qualifiers, and uninitialized declarations"
+const-aggregates:
+  file: "const-aggregates.c"
+  cases:
+    - out: "1"
+      desc: "const aggregates, inferred arrays, and writable copies and pointees"
+const-typedef:
+  file: "const-typedef.c"
+  cases:
+    - out: "1"
+      desc: "typedef qualification leaves the original pointer and array types mutable"
+const-parameters:
+  file: "const-parameters.c"
+  cases:
+    - out: "1"
+      desc: "parameter qualifiers, prototypes, and recursive stack reuse"
+const-pointer-conversions:
+  file: "const-pointer-conversions.c"
+  cases:
+    - out: "1"
+      desc: "pointer qualification, void pointers, conditionals, comparisons, and mutable aliases"
+const-members:
+  file: "const-members.c"
+  cases:
+    - out: "1"
+      desc: "const members protect only their own storage"
+const-block-lifetime:
+  file: "const-block-lifetime.c"
+  cases:
+    - out: "1"
+      desc: "break and continue release const storage before block re-entry"
+const-pointer-parameters:
+  file: "const-pointer-parameters.c"
+  cases:
+    - out: "1"
+      desc: "const pointer parameters, shallow pointer qualification, and explicit void casts"
+pointer-less-than:
+  file: "pointer-less-than.c"
+  cases:
+    - out: "1"
+      desc: "relational pointer comparison: a < a + 2"
+pointer-greater-than:
+  file: "pointer-greater-than.c"
+  cases:
+    - out: "1"
+      desc: "relational pointer comparison: a + 2 > a"
+pointer-less-or-equal:
+  file: "pointer-less-or-equal.c"
+  cases:
+    - out: "1"
+      desc: "relational pointer comparison: a <= a"
+pointer-greater-or-equal:
+  file: "pointer-greater-or-equal.c"
+  cases:
+    - out: "1"
+      desc: "relational pointer comparison: a + 2 >= a + 1"
+array-designated-nested:
+  file: "array-designated-nested.c"
+  cases:
+    - out: "1"
+      desc: nested designators use each index in matrices, cubes, and struct array members
+array-parameter-conversion:
+  file: "array-parameter-conversion.c"
+  cases:
+    - out: "1"
+      desc: scalar arrays, multidimensional arrays, and string arguments decay for function calls
+array-inferred-string:
+  file: "array-inferred-string.c"
+  cases:
+    - out: "1"
+      desc: global and local strings infer their terminator, including empty and braced strings
+array-inferred-list:
+  file: "array-inferred-list.c"
+  cases:
+    - out: "1"
+      desc: positional lists complete global, recursive local, and multidimensional arrays
+array-inferred-designated:
+  file: "array-inferred-designated.c"
+  cases:
+    - out: "1"
+      desc: sparse, mixed, and nested designators infer the highest outer index and zero-fill holes
+array-inferred-typedef-parameter:
+  file: "array-inferred-typedef-parameter.c"
+  cases:
+    - out: "1"
+      desc: typedef uses infer independent sizes and unsized parameters adjust to pointers
+array-explicit-size-regression:
+  file: "array-explicit-size-regression.c"
+  cases:
+    - out: "1"
+      desc: explicit array sizes and zero padding still work
+enum-basic:
+  file: "enum-basic.c"
+  cases:
+    - out: "4"
+      desc: tagged enum with multiple declarators, tag reuse, and enumerator lookup
+enum-values:
+  file: "enum-values.c"
+  cases:
+    - out: "41"
+      desc: explicit, negative, hexadecimal, implicit successor, and trailing comma
+enum-scope:
+  file: "enum-scope.c"
+  cases:
+    - out: "9"
+      desc: inner ordinary identifier shadows enum constant
+enum-namespaces:
+  file: "enum-namespaces.c"
+  cases:
+    - out: "8"
+      desc: tags and ordinary identifiers have separate namespaces; enumerators may share values
+assign:
+  file: "assign.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: different types of assignments
+blocks:
+  file: "blocks.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: nested blocks in function
+forward-decl:
+  file: "forward-decl.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: forward declarations for structs
+heap:
+  file: "heap.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: heap allocations
+linked-list:
+  file: "linked-list.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: linked list with self-referential struct
+loops:
+  file: "loops.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: for and while loops with break and continue
+strict-aliasing:
+  file: "strict-aliasing.c"
+  cases:
+    - in: "42"
+      out: "1"
+      fail: true
+      desc: test for strict aliasing undefined behaviour
+struct-init:
+  file: "struct-init.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: list initialization for structs
+struct:
+  file: "struct.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: structures
+short-circuit-and:
+  file: "short-circuit-and.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: "A1 (roadmap): && must not evaluate its right operand when the left is false"
+short-circuit-or:
+  file: "short-circuit-or.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: "A1 (roadmap): || must not evaluate its right operand when the left is true"
+array-decay:
+  file: "array-decay.c"
+  cases:
+    - in: "42"
+      out: "13"
+      desc: "A1 (roadmap): arr[i][j] must decay/subscript with the correct row stride"
+array-nested-write:
+  file: "array-nested-write.c"
+  cases:
+    - in: "42"
+      out: "99"
+      desc: "A1 (roadmap): writing/reading arr[0][0] on a 2D array must not throw a false strict-aliasing violation (EffectiveTypeTable fallback-depth bug, isolated from row-stride decay)"
+address-of-array-subscript:
+  file: "address-of-array-subscript.c"
+  cases:
+    - in: "42"
+      out: "77"
+      desc: "&arr[i] on a 2D array must have type pointer-to-array, not a spurious extra pointer indirection"
+address-of-array-identifier:
+  file: "address-of-array-identifier.c"
+  cases:
+    - in: "42"
+      out: "55"
+      desc: "&arr on a whole 2D array must have type pointer-to-array-of-array, not a spurious extra pointer indirection"
+address-of-struct-array-member:
+  file: "address-of-struct-array-member.c"
+  cases:
+    - in: "42"
+      out: "88"
+      desc: "&s.row on an array-typed struct member must have type pointer-to-array, not a spurious extra pointer indirection"
+array-interior-write:
+  file: "array-interior-write.c"
+  cases:
+    - in: "42"
+      out: "41"
+      desc: "arr[1][1] (a non-edge row and column, not just index-0/index-max corners) must read back the value written to it"
+bitwise-and-or-xor:
+  file: "bitwise-and-or-xor.c"
+  cases:
+    - in: "42"
+      out: "946"
+      desc: "A2 (roadmap): bitwise &, |, ^ on int operands"
+bitwise-shift-basic:
+  file: "bitwise-shift-basic.c"
+  cases:
+    - in: "42"
+      out: "12"
+      desc: "A2 (roadmap): << and >> on positive int operands"
+bitwise-shift-signedness:
+  file: "bitwise-shift-signedness.c"
+  cases:
+    - in: "42"
+      out: "2147483644"
+      desc: "A2 (roadmap): >> on an unsigned int must be a logical (zero-fill) shift, not arithmetic (sign-extending)"
+bitwise-shift-unsigned-overflow:
+  file: "bitwise-shift-unsigned-overflow.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A2 (roadmap): << on an unsigned int with a valid shift count uses modular reduction when bits leave the type's width"
+bitwise-shift-narrow-type:
+  file: "bitwise-shift-narrow-type.c"
+  cases:
+    - in: "42"
+      out: "1"
+      fail: true
+      desc: "Known shift-promotion gap (recorded during A9.1): c << 10 incorrectly retains char type and rejects the valid promoted int result; unchanged by the conversion-only fix"
+bitwise-not:
+  file: "bitwise-not.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A2 (roadmap): unary ~ on a positive int (~5 == -6)"
+bitwise-not-unsigned:
+  file: "bitwise-not-unsigned.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A2 (roadmap): unary ~ on unsigned int 0 sets every bit (~0u == UINT_MAX exactly); returning it from main is covered separately by integer-conversion-return.c (A9.1)"
+unary-minus-promotion:
+  file: "unary-minus-promotion.c"
+  cases:
+    - in: "42"
+      out: "-200"
+      desc: "A2 (roadmap): unary - must apply integer promotions before negating, same as the type-checker declares (typeUnaryExpressionNode's +/-/~ cases all use applyIntegerPromotions) - -uc on an unsigned char must promote to int first (giving -200), not negate+wrap at unsigned char width (which would silently give 56)"
+prefix-increment:
+  file: "prefix-increment.c"
+  cases:
+    - in: "42"
+      out: "66"
+      desc: "A2 (roadmap): ++x increments in place and evaluates to the new value"
+postfix-increment:
+  file: "postfix-increment.c"
+  cases:
+    - in: "42"
+      out: "65"
+      desc: "A2 (roadmap): x++ increments in place but evaluates to the old value"
+prefix-decrement:
+  file: "prefix-decrement.c"
+  cases:
+    - in: "42"
+      out: "44"
+      desc: "A2 (roadmap): --x decrements in place and evaluates to the new value"
+postfix-decrement:
+  file: "postfix-decrement.c"
+  cases:
+    - in: "42"
+      out: "45"
+      desc: "A2 (roadmap): x-- decrements in place but evaluates to the old value"
+pointer-increment:
+  file: "pointer-increment.c"
+  cases:
+    - in: "42"
+      out: "130"
+      desc: "A2 (roadmap): p++ on a pointer must advance by sizeof(*p), not by one byte"
+compound-assign-arithmetic:
+  file: "compound-assign-arithmetic.c"
+  cases:
+    - in: "42"
+      out: "3"
+      desc: "A2 (roadmap): +=, -=, *=, /=, %= chained on an int"
+compound-assign-bitwise:
+  file: "compound-assign-bitwise.c"
+  cases:
+    - in: "42"
+      out: "10"
+      desc: "A2 (roadmap): &=, |=, ^= chained on an int"
+compound-assign-shift:
+  file: "compound-assign-shift.c"
+  cases:
+    - in: "42"
+      out: "12"
+      desc: "A2 (roadmap): <<=, >>= chained on an int"
+compound-assign-pointer:
+  file: "compound-assign-pointer.c"
+  cases:
+    - in: "42"
+      out: "1300"
+      desc: "A2 (roadmap): += and -= on a pointer must scale by sizeof(*p), same as +/- and ++/--"
+compound-assign-narrowing:
+  file: "compound-assign-narrowing.c"
+  cases:
+    - in: "42"
+      out: "4"
+      desc: "A2 (roadmap): c += 10 on an unsigned char must narrow/wrap the result back to unsigned char width (250+10=260, well-defined wraparound to 4), not leave it at whatever wider type the addition itself computed in"
+pointer-minus-pointer:
+  file: "pointer-minus-pointer.c"
+  cases:
+    - in: "42"
+      out: "2"
+      desc: "A2 (roadmap): ptr - ptr yields a count of elements, not a byte difference"
+pointer-minus-pointer-negative:
+  file: "pointer-minus-pointer-negative.c"
+  cases:
+    - in: "42"
+      out: "-2"
+      desc: "A2 (roadmap): ptr - ptr can be negative when the left pointer is earlier in the array than the right"
+pointer-minus-pointer-row-stride:
+  file: "pointer-minus-pointer-row-stride.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A2 (roadmap): ptr - ptr must divide by the pointed-to type's own size (here, a 20-byte array-of-5-int row), not assume a 4-byte int element"
+pointer-init-from-array:
+  file: "pointer-init-from-array.c"
+  cases:
+    - in: "42"
+      out: "10"
+      desc: "bugfix: int *p = arr; (pointer initialized directly from a file-scope array identifier) must decay the array to a pointer, same as plain assignment already does"
+pointer-init-from-array-arithmetic:
+  file: "pointer-init-from-array-arithmetic.c"
+  cases:
+    - in: "42"
+      out: "142"
+      desc: "bugfix: a pointer initialized from an array identifier must behave identically to one built via plain assignment, including pointer arithmetic afterwards"
+pointer-init-from-local-array:
+  file: "pointer-init-from-local-array.c"
+  cases:
+    - in: "42"
+      out: "6"
+      desc: "bugfix: same decay-on-initialization fix, but for a local (stack-frame) array instead of a file-scope one, which computes its address differently"
+pointer-init-from-array-incompatible:
+  file: "pointer-init-from-array-incompatible.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "bugfix regression guard: decaying the array must not loosen the compatibility check - char *p = arr; (int[3]) is still invalid, since char and int are not compatible referenced types"
+      fail: true
+string-literal-basic:
+  file: "string-literal-basic.c"
+  cases:
+    - in: "42"
+      out: "209"
+      desc: "A3 (roadmap): a string literal decays to char* and reads back its actual character content ('h'=104, 'i'=105)"
+string-literal-escape:
+  file: "string-literal-escape.c"
+  cases:
+    - in: "42"
+      out: "10"
+      desc: "A3: escape sequences in a string literal ('\\n'=10) carry through to the actual runtime byte content, not just the literal's length"
+string-literal-null-terminator:
+  file: "string-literal-null-terminator.c"
+  cases:
+    - in: "42"
+      out: "2"
+      desc: "A3: a 2-character literal is allocated as exactly 3 bytes (the terminating null included), not 2 or 4 - walking past the characters lands on a real null byte at index 2"
+string-literal-same-occurrence-shares-storage:
+  file: "string-literal-same-occurrence-shares-storage.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A3 (design decision): the same string literal AST node, revisited across loop iterations, reuses the same storage every time"
+string-literal-distinct-occurrences-dont-share-storage:
+  file: "string-literal-distinct-occurrences-dont-share-storage.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: "A3 (design decision): two textually-identical string literals at different source locations get independent storage (the C standard leaves sharing unspecified; this interpreter chooses not to)"
+string-literal-write-is-ub:
+  file: "string-literal-write-is-ub.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A3: modifying a string literal is UB (6.4.5p7) - this interpreter models it concretely as a write to read-only memory, not a silent write"
+      fail: true
+string-array-init-exact-fit:
+  file: "string-array-init-exact-fit.c"
+  cases:
+    - in: "42"
+      out: "209"
+      desc: "A3 follow-up (6.7.9p14): char arr[3] = \"hi\"; - the literal's characters plus its terminator fit exactly"
+string-array-init-padded:
+  file: "string-array-init-padded.c"
+  cases:
+    - in: "42"
+      out: "0"
+      desc: "A3 follow-up: char arr[5] = \"hi\"; - characters, then the terminator, then the remaining elements are zero-filled like any other aggregate with fewer initializers than elements"
+string-array-init-no-terminator:
+  file: "string-array-init-no-terminator.c"
+  cases:
+    - in: "42"
+      out: "209"
+      desc: "A3 follow-up (6.7.9p14 special case): char arr[2] = \"hi\"; - array size equals the character count exactly, so the terminator is legally omitted (a classic non-null-terminated-array footgun, tested deliberately)"
+string-array-init-too-long:
+  file: "string-array-init-too-long.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A3 follow-up: char arr[1] = \"hi\"; must be rejected at type-check time - the array is too small even to hold the characters, let alone the terminator"
+      fail: true
+string-literal-concat-two:
+  file: "string-literal-concat-two.c"
+  cases:
+    - in: "42"
+      out: "314"
+      desc: "A7.0 (6.4.5p5/5.1.1.2 phase 6): two adjacent string literals concatenate into one - \"foo\" \"bar\" reads back as \"foobar\" (checking both ends plus the exact seam character)"
+string-literal-concat-three:
+  file: "string-literal-concat-three.c"
+  cases:
+    - in: "42"
+      out: "98"
+      desc: "A7.0: three adjacent string literals concatenate in order - \"a\" \"b\" \"c\" reads back as \"abc\", not reordered or missing the middle piece"
+string-literal-concat-across-comment:
+  file: "string-literal-concat-across-comment.c"
+  cases:
+    - in: "42"
+      out: "98"
+      desc: "A7.0: adjacency is a token-level property, not just whitespace-level - a /* comment */ between two string literals doesn't block concatenation"
+string-array-init-mutable:
+  file: "string-array-init-mutable.c"
+  cases:
+    - in: "42"
+      out: "120"
+      desc: "A3 follow-up: the initialized array is a real, independent, mutable copy of the literal's bytes - not the literal's own read-only storage"
+prototype-forward-declare:
+  file: "prototype-forward-declare.c"
+  cases:
+    - in: "42"
+      out: "25"
+      desc: "A4.1: a plain forward declaration (int square(int);) ahead of main, defined after main, now type-checks and calls correctly"
+prototype-mutual-recursion:
+  file: "prototype-mutual-recursion.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.1: mutual recursion (isEven/isOdd calling each other) via one forward declaration - the actual point of this feature"
+prototype-never-defined:
+  file: "prototype-never-defined.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.1: a function declared only as a prototype, never defined anywhere in the file, is now rejected at the end of type-checking (mirrors a linker's undefined-reference error)"
+      fail: true
+prototype-conflicting-types:
+  file: "prototype-conflicting-types.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.1: a prototype and its later definition disagree on parameter count - rejected as conflicting types"
+      fail: true
+prototype-redefinition:
+  file: "prototype-redefinition.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.1 (regression guard): two full definitions of the same function, no prototype involved, is still rejected as a redefinition"
+      fail: true
+prototype-block-scope:
+  file: "prototype-block-scope.c"
+  cases:
+    - in: "42"
+      out: "12"
+      desc: "A4.1: a function prototype declared inside another function's body (block scope) works the same way, falling out of the same scoping mechanism for free"
+for-loop-declaration-basic:
+  file: "for-loop-declaration-basic.c"
+  cases:
+    - in: "42"
+      out: "10"
+      desc: "A4.2: for (int i = 0; i < 5; i = i + 1) sums 0..4 - the basic C99 for-scoped declaration happy path"
+for-loop-declaration-multiple-declarators:
+  file: "for-loop-declaration-multiple-declarators.c"
+  cases:
+    - in: "42"
+      out: "5"
+      desc: "A4.2: for (int i = 0, j = 10; i < j; i = i+1, j = j-1) - multiple declarators in one for-init fall out for free from Declaration's existing multi-declarator support"
+for-loop-declaration-scope-leak:
+  file: "for-loop-declaration-scope-leak.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.2: a for-loop's declared variable is not visible after the loop ends in the same block (6.8.5p5) - referencing it there is a type-check error"
+      fail: true
+for-loop-declaration-sibling-loops:
+  file: "for-loop-declaration-sibling-loops.c"
+  cases:
+    - in: "42"
+      out: "9"
+      desc: "A4.2: two consecutive for-loops in the same block, both declaring their own int i, do not throw a redeclaration error - each for-loop gets its own scope"
+for-loop-declaration-typedef-rejected:
+  file: "for-loop-declaration-typedef-rejected.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.2: a typedef in a for-loop's declaration part is rejected at type-check time"
+      fail: true
+for-loop-void-init-expression:
+  file: "for-loop-void-init-expression.c"
+  cases:
+    - in: "42"
+      out: "3"
+      desc: "A4.2 (regression guard): a void-returning function call as a for-loop's init expression no longer crashes - the post-init pop is now conditioned on the init expression not being void, same as ExpressionStatement already does"
+nested-loop-continue:
+  file: "nested-loop-continue.c"
+  cases:
+    - in: "42"
+      out: "3"
+      desc: "A4.3 (adjacent bug found and fixed alongside): TypeEnv's loop-body flag was a boolean, not a counter, so an inner loop's own exitLoopBody() incorrectly cleared it while still lexically inside the outer loop - a trailing continue after a nested inner loop was wrongly rejected before this fix"
+switch-basic-match:
+  file: "switch-basic-match.c"
+  cases:
+    - in: "42"
+      out: "20"
+      desc: "A4.3: a matching case runs its own statements up to its own break, and nothing else"
+switch-fallthrough:
+  file: "switch-fallthrough.c"
+  cases:
+    - in: "42"
+      out: "11"
+      desc: "A4.3: a case with no break falls through into the next case's statements"
+switch-stacked-labels:
+  file: "switch-stacked-labels.c"
+  cases:
+    - in: "42"
+      out: "5"
+      desc: "A4.3: stacked labels (case 1: case 2: ...) share one body - the inner label is nested inside the outer one's wrapped statement, not a sibling"
+switch-default-fallback:
+  file: "switch-default-fallback.c"
+  cases:
+    - in: "42"
+      out: "42"
+      desc: "A4.3: default runs when no case value matches"
+switch-default-before-cases:
+  file: "switch-default-before-cases.c"
+  cases:
+    - in: "42"
+      out: "42"
+      desc: "A4.3: default's position in the switch body is independent of ordering - it need not be last, or even after every case"
+switch-negative-case:
+  file: "switch-negative-case.c"
+  cases:
+    - in: "42"
+      out: "7"
+      desc: "A4.3: a negated integer literal case constant (case -1:) parses and dispatches correctly"
+switch-no-match-no-default:
+  file: "switch-no-match-no-default.c"
+  cases:
+    - in: "42"
+      out: "5"
+      desc: "A4.3: no case matches and there's no default - the whole switch body is skipped, control falls through to what follows it"
+switch-break-nested-in-loop:
+  file: "switch-break-nested-in-loop.c"
+  cases:
+    - in: "42"
+      out: "2"
+      desc: "A4.3: break inside a switch nested in a loop only exits the switch, not the enclosing loop"
+switch-continue-nested-in-switch:
+  file: "switch-continue-nested-in-switch.c"
+  cases:
+    - in: "42"
+      out: "2"
+      desc: "A4.3 (regression guard): continue inside a loop nested in a switch's case still correctly continues the loop, unaffected by the enclosing switch - and the loop/switch nesting counter fix doesn't break this"
+switch-duplicate-case:
+  file: "switch-duplicate-case.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.3: two case labels with the same value in one switch are rejected at type-check time (6.8.4.2p3)"
+      fail: true
+switch-multiple-default:
+  file: "switch-multiple-default.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.3: more than one default label in one switch is rejected at type-check time (6.8.4.2p2)"
+      fail: true
+switch-case-outside-switch:
+  file: "switch-case-outside-switch.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.3: a case label outside any switch statement is rejected at type-check time"
+      fail: true
+switch-non-compound-body:
+  file: "switch-non-compound-body.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.3 (scope decision): a switch whose body isn't a brace-enclosed compound statement is rejected"
+      fail: true
+switch-nested-block-case:
+  file: "switch-nested-block-case.c"
+  cases:
+    - in: "42"
+      out: "1"
+      desc: "A4.3 (scope decision): a case label nested inside an if within the switch, rather than a direct top-level item of the switch's own body, is rejected - no Duff's-device-style tricks"
+      fail: true
+void-return-basic:
+  file: "void-return-basic.c"
+  cases:
+    - in: "42"
+      out: "3"
+      desc: "void function falls off the end of its body with no explicit return statement (6.9.1p12 implicit return)"
+void-return-mutual-recursion:
+  file: "void-return-mutual-recursion.c"
+  cases:
+    - in: "42"
+      out: "6"
+      desc: "mutually recursive void functions where every frame but the innermost relies on falling off the end - reproduces the sus.c demo bug"
+void-return-mixed:
+  file: "void-return-mixed.c"
+  cases:
+    - in: "42"
+      out: "9"
+      desc: "same void function called once via an explicit return and once via falling off the end"
+void-return-empty-body:
+  file: "void-return-empty-body.c"
+  cases:
+    - in: "42"
+      out: "5"
+      desc: "void function with an entirely empty body"
+void-return-nested-recursion:
+  file: "void-return-nested-recursion.c"
+  cases:
+    - in: "42"
+      out: "11"
+      desc: "recursive void function with a local variable, never an explicit return, reused stack address across calls"
+missing-return-non-void:
+  file: "missing-return-non-void.c"
+  cases:
+    - in: "42"
+      out: "1"
+      fail: true
+      desc: "a non-void, non-main function falling off the end without returning a value is still rejected"
+integer-conversion-assignment:
+  file: "integer-conversion-assignment.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: initialization and assignment truncate positive and negative integers to signed targets"
+integer-conversion-cast:
+  file: "integer-conversion-cast.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: explicit casts truncate to every signed integer width, including negative sources and signed minima"
+integer-conversion-compound:
+  file: "integer-conversion-compound.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: compound assignment truncates the stored value and expression result after arithmetic"
+integer-conversion-updates:
+  file: "integer-conversion-updates.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: narrow signed increment/decrement truncate on store-back and retain prefix/postfix results"
+integer-conversion-call:
+  file: "integer-conversion-call.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: argument and return conversions truncate for every signed integer type"
+integer-conversion-return:
+  file: "integer-conversion-return.c"
+  cases:
+    - out: "-1"
+      desc: "A9.1: returning ~0u from main converts to int without an undefined-behaviour error"
+integer-conversion-controls:
+  file: "integer-conversion-controls.c"
+  cases:
+    - out: "1"
+      desc: "A9.1: in-range, unsigned, bool, conditional conversions and representable arithmetic remain unchanged"
+constant-designator-arithmetic:
+  file: "constant-designator-arithmetic.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: designator arithmetic"
+constant-designator-conversions:
+  file: "constant-designator-conversions.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: designator conversions"
+constant-designator-enum:
+  file: "constant-designator-enum.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: designator enum"
+constant-designator-inferred:
+  file: "constant-designator-inferred.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: designator inferred"
+constant-designator-nested:
+  file: "constant-designator-nested.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: designator nested"
+constant-static-alignof:
+  file: "constant-static-alignof.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: static alignof"
+constant-static-arithmetic:
+  file: "constant-static-arithmetic.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: static arithmetic"
+constant-static-casts:
+  file: "constant-static-casts.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: static casts"
+constant-static-scopes:
+  file: "constant-static-scopes.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: static scopes"
+constant-static-sizeof:
+  file: "constant-static-sizeof.c"
+  cases:
+    - out: "1"
+      desc: "A9.2: static sizeof"
+constant-case-arithmetic:
+  file: "constant-case-arithmetic.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: case arithmetic"
+constant-case-conversions:
+  file: "constant-case-conversions.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: case conversions"
+constant-case-fallthrough:
+  file: "constant-case-fallthrough.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: case fallthrough"
+constant-case-sizeof:
+  file: "constant-case-sizeof.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: case sizeof"
+constant-enum-arithmetic:
+  file: "constant-enum-arithmetic.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: enum arithmetic"
+constant-enum-casts:
+  file: "constant-enum-casts.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: enum casts"
+constant-enum-scope:
+  file: "constant-enum-scope.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: enum scope"
+constant-enum-sizeof:
+  file: "constant-enum-sizeof.c"
+  cases:
+    - out: "1"
+      desc: "A9.2 follow-up: enum sizeof"
+predefined-date-time:
+  file: "predefined-date-time.c"
+  cases:
+    - out: "0"
+      desc: "date/time macros expand consistently and concatenate without directives"
+predefined-location:
+  file: "predefined-location.c"
+  cases:
+    - out: "0"
+      desc: "line/file macros expand without directives and preserve original line numbers"
+predefined-standard:
+  file: "predefined-standard.c"
+  cases:
+    - out: "0"
+      desc: "standard macros expand without directives and preserve the version's long type"
+b1-string-headers:
+  file: b1-string-headers.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+b1-string-conversions:
+  file: b1-string-conversions.c
+  cases:
+    - {out: "0", stdout: "3.5\n", endianness: little}
+    - {out: "0", stdout: "3.5\n", endianness: big}
+
+b1-string-storage:
+  file: b1-string-storage.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-initialization:
+  file: b1-string-initialization.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-effective-types:
+  file: b1-string-effective-types.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strlen-basics:
+  file: b1-string-strlen-basics.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strlen-boundaries:
+  file: b1-string-strlen-boundaries.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strlen-storage:
+  file: b1-string-strlen-storage.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcmp-order:
+  file: b1-string-strcmp-order.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcmp-prefix:
+  file: b1-string-strcmp-prefix.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcmp-bytes:
+  file: b1-string-strcmp-bytes.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memset-values:
+  file: b1-string-memset-values.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memset-ranges:
+  file: b1-string-memset-ranges.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memset-objects:
+  file: b1-string-memset-objects.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcpy-basics:
+  file: b1-string-strcpy-basics.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcpy-boundaries:
+  file: b1-string-strcpy-boundaries.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-strcpy-storage:
+  file: b1-string-strcpy-storage.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memcpy-bytes:
+  file: b1-string-memcpy-bytes.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memcpy-ranges:
+  file: b1-string-memcpy-ranges.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-memcpy-objects:
+  file: b1-string-memcpy-objects.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-manual-prototypes:
+  file: b1-string-manual-prototypes.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b1-string-demo:
+  file: b1-string-demo.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b3-safe-recursion-and-arithmetic:
+  file: b3-safe-recursion-and-arithmetic.c
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+scope-function-boundary-shadowed-global:
+  file: scope-function-boundary-shadowed-global.c
+  desc: a callee sees file-scope names, never its caller's locals (C17 6.2.1)
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+scope-function-boundary-recursion:
+  file: scope-function-boundary-recursion.c
+  desc: before its own local is declared, a recursive call sees the global, not the caller's local
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+scope-function-boundary-nested-blocks:
+  file: scope-function-boundary-nested-blocks.c
+  desc: calls from nested blocks and loops; block shadowing still restores correctly
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+scope-function-boundary-pointer-to-caller:
+  file: scope-function-boundary-pointer-to-caller.c
+  desc: a caller's local is still reachable through a pointer, and same-named parameters work
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-signed-char:
+  file: b4-conversion-signed-char.c
+  desc: out-of-range int to signed char truncates (C17 6.3.1.3p3), noted but not fatal
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-plain-char:
+  file: b4-conversion-plain-char.c
+  desc: plain char is signed here (C17 6.2.5p15), so the same truncation applies
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-in-range:
+  file: b4-conversion-in-range.c
+  desc: unsigned, in-range, and floating conversions are well-defined and raise no note
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-store-back:
+  file: b4-conversion-store-back.c
+  desc: ++, -- and compound assignment store-back can truncate too
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-shift:
+  file: b4-conversion-shift.c
+  desc: right shift of a negative value is implementation-defined (C17 6.5.7p5)
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-pointer-casts:
+  file: b4-conversion-pointer-casts.c
+  desc: pointer/integer casts are implementation-defined (C17 6.3.2.3p5-6); null pointer constants are not
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-loop:
+  file: b4-conversion-loop.c
+  desc: a truncation repeated in a loop merges into one counted note
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-conversion-call-boundary:
+  file: b4-conversion-call-boundary.c
+  desc: argument passing and return convert too
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-direct:
+  file: b4-string-identity-direct.c
+  desc: identical literals are distinct arrays here (unspecified, C17 6.4.5p7); GCC merges them and returns 1
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-variables:
+  file: b4-string-identity-variables.c
+  desc: the same comparison through pointer variables, == and !=
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-same-occurrence:
+  file: b4-string-identity-same-occurrence.c
+  desc: one literal occurrence evaluated repeatedly is one array (static storage), so comparisons are fixed
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-different:
+  file: b4-string-identity-different.c
+  desc: literals no layout could make equal
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-suffix:
+  file: b4-string-identity-suffix.c
+  desc: a literal may share storage with the tail of another ("bc" inside "abc")
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-string-identity-through-call:
+  file: b4-string-identity-through-call.c
+  desc: literal pointers passed as arguments; GCC merges them and returns 1
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-operands:
+  file: b4-order-operands.c
+  desc: operands are unsequenced (C17 6.5p3) but their calls indeterminately sequenced (6.5.2.2p10); both modify one object, so a note, not a fault
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-assignment:
+  file: b4-order-assignment.c
+  desc: the operands of = are unsequenced (C17 6.5.16p3); a write through a call against a read in the other operand is a note, with the left operand first
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-arguments:
+  file: b4-order-arguments.c
+  desc: argument order is unspecified (C17 6.5.2.2p10)
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-output:
+  file: b4-order-output.c
+  desc: two operands that both print; the printed order depends on the evaluation order
+  cases:
+    - {out: "0", stdout: "1\n2\n", endianness: little}
+    - {out: "0", stdout: "1\n2\n", endianness: big}
+
+b4-order-initializers:
+  file: b4-order-initializers.c
+  desc: initializer-list elements are indeterminately sequenced (C17 6.7.9p23), so even i++, i++ is a note, not UB
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-read-vs-write:
+  file: b4-order-read-vs-write.c
+  desc: a read here against a write inside a call, on a scalar, an array element and a struct member
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-order-no-false-positives:
+  file: b4-order-no-false-positives.c
+  desc: different objects, different members, recursion, and reused stack addresses raise nothing
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-static-store-conflicts:
+  file: b4-static-store-conflicts.c
+  desc: operator-store conflicts (i = i++) run; only the static pass flags them
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-static-conditional:
+  file: b4-static-conditional.c
+  desc: a conflict behind && that is not evaluated at runtime
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-static-clean:
+  file: b4-static-clean.c
+  desc: sequenced, indeterminately sequenced, and distinct-object cases raise no static note
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}
+
+b4-static-fault-double-increment:
+  file: b4-static-fault-double-increment.c
+  desc: i++ + i++ is also a runtime UnsequencedAccessError
+  cases:
+    - {fail: true, endianness: little}
+    - {fail: true, endianness: big}
+
+b4-static-fault-subscript:
+  file: b4-static-fault-subscript.c
+  desc: a[i] = i++ is also a runtime UnsequencedAccessError
+  cases:
+    - {fail: true, endianness: little}
+    - {fail: true, endianness: big}
+
+b4-static-fault-argument:
+  file: b4-static-fault-argument.c
+  desc: f(i, i++) is also a runtime UnsequencedAccessError
+  cases:
+    - {fail: true, endianness: little}
+    - {fail: true, endianness: big}
+
+binary-chain-spans-shift:
+  file: binary-chain-spans-shift.c
+  desc: a chained right shift of a negative value, for the position-tracking tests
+  cases:
+    - {out: "0", endianness: little}
+    - {out: "0", endianness: big}

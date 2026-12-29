@@ -1,0 +1,58 @@
+name: Build and deploy C conductor evaluators
+
+# Modeled on source-academy/py-slang's build-deploy.yml. Builds the Conductor evaluator bundles of the
+# interpreter (c-interpreter) and the compiler (ctowasm) and publishes them on one GitHub Pages site.
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build C conductor evaluators
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: yarn
+          cache-dependency-path: |
+            c-interpreter/yarn.lock
+            ctowasm/yarn.lock
+      - name: Install dependencies
+        working-directory: c-interpreter
+        run: yarn install --frozen-lockfile
+      - name: Build conductor evaluator bundles
+        working-directory: c-interpreter
+        run: yarn build:conductor
+      - name: Install compiler dependencies
+        working-directory: ctowasm
+        run: yarn install --frozen-lockfile
+      - name: Build compiler evaluator bundle
+        working-directory: ctowasm
+        run: yarn build:conductor
+      - name: Add the compiler bundle to the site
+        run: cp ctowasm/dist/conductor/* c-interpreter/dist/
+      - name: Upload artifacts
+        id: deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: c-interpreter/dist/
+
+  deploy:
+    needs: build
+    name: Deploy C conductor evaluators
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

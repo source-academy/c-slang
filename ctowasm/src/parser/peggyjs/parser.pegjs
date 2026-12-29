@@ -1370,7 +1370,7 @@
           });
         }
       } else if (typeof declarationNode.dataType.numElements === "undefined") {
-        // no intializer provided, if numElements not defined, then it is set to 1 - TODO: provide warning to user
+        // no intializer provided, if numElements not defined, then it is set to 1 - TODO(#50): provide warning to user
         declarationNode.dataType.numElements = generateNode("IntegerConstant", {
           value: 1n,
         });

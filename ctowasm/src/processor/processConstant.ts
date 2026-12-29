@@ -45,7 +45,7 @@ export function getAdjustedIntValueAccordingToDataType(
   } else if (dataType === "pointer" && newValue > 2 ** (POINTER_SIZE * 8) - 1) {
     // just some implementation defined behaviour
     // although assigning int values to pointer types directly is undefined behaviour and should not be done.
-    // TODO: check this
+    // TODO(#52): check this
     newValue = newValue % 2n ** (BigInt(POINTER_SIZE) * 8n);
   }
 
@@ -173,7 +173,7 @@ function getDataTypeOfConstant(constant: Constant) {
           return "signed long";
         } else {
           // integer is too negative
-          // TODO: possibly inform user with warning here
+          // TODO(#50): possibly inform user with warning here
           return "signed long";
         }
       } else {
@@ -185,7 +185,7 @@ function getDataTypeOfConstant(constant: Constant) {
           return "signed long";
         } else {
           // integer is too large
-          // TODO: possibly inform user with warning here
+          // TODO(#50): possibly inform user with warning here
           return "signed long";
         }
       }

@@ -17,19 +17,8 @@ export function generateLine(line: string, indentation: number) {
 }
 
 /**
- * Function that takes a block of strings (newline separated lines) and indents them with given indentation.
- */
-export function generateBlock(block: string, indentation: number) {
-  let watStr = "";
-  for (const line of block.split("\n")) {
-    watStr += generateLine(line, indentation);
-  }
-  return watStr;
-}
-
-/**
  * Returns the appropriate memory instruction for a memory load.
- * TODO: support unsigned types in future.
+ * TODO(#52): support unsigned types in future.
  */
 export function getWasmMemoryLoadInstruction(
   varType: WasmDataType,

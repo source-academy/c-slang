@@ -16,7 +16,7 @@ import { WasmFunction } from "~src/translator/wasm-ast/functions";
 
 /**
  * Function for trnslating a C function to a wasm function.
- * For now, expressions execpt function calls are ignored since they are inconsequential. TODO: check this
+ * For now, expressions execpt function calls are ignored since they are inconsequential. TODO(#52): check this
  * @param wasmRoot the wasm module itself.
  * @param Cfunction the function being translated.
  * @param rootSymbolTable the starting symbol table. contains globals.
