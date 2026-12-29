@@ -1,0 +1,9 @@
+// For esbuild: a "use strict" at the top of the bundle would cover wabt, which
+// assigns to undeclared variables.
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "alwaysStrict": false,
+    "strict": false
+  }
+}

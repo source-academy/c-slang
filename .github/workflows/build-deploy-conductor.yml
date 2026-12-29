@@ -1,10 +1,7 @@
-name: Build and deploy C conductor evaluator
+name: Build and deploy C conductor evaluators
 
-# Modeled directly on source-academy/py-slang's build-deploy.yml. Scoped narrowly to
-# c-interpreter's Conductor evaluator bundles (yarn build:conductor -> c-interpreter/dist/
-# CEvaluator.js and CCseEvaluator.js) -- this does not touch c-slang's other existing "yarn build"
-# (the Grunt/Browserify dist build for direct npm/library consumption of c-interpreter, unrelated
-# to Conductor).
+# Modeled on source-academy/py-slang's build-deploy.yml. Builds the Conductor evaluator bundles of the
+# interpreter (c-interpreter) and the compiler (ctowasm) and publishes them on one GitHub Pages site.
 on:
   push:
     branches:
@@ -12,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build C conductor evaluator
+    name: Build C conductor evaluators
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,13 +19,23 @@ jobs:
         with:
           node-version-file: .node-version
           cache: yarn
-          cache-dependency-path: c-interpreter/yarn.lock
+          cache-dependency-path: |
+            c-interpreter/yarn.lock
+            ctowasm/yarn.lock
       - name: Install dependencies
         working-directory: c-interpreter
         run: yarn install --frozen-lockfile
       - name: Build conductor evaluator bundles
         working-directory: c-interpreter
         run: yarn build:conductor
+      - name: Install compiler dependencies
+        working-directory: ctowasm
+        run: yarn install --frozen-lockfile
+      - name: Build compiler evaluator bundle
+        working-directory: ctowasm
+        run: yarn build:conductor
+      - name: Add the compiler bundle to the site
+        run: cp ctowasm/dist/conductor/* c-interpreter/dist/
       - name: Upload artifacts
         id: deployment
         uses: actions/upload-pages-artifact@v3
@@ -37,7 +44,7 @@ jobs:
 
   deploy:
     needs: build
-    name: Deploy C conductor evaluator
+    name: Deploy C conductor evaluators
     permissions:
       pages: write
       id-token: write

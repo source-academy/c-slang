@@ -13,6 +13,15 @@ import {
 } from "./compiler";
 import { calculateNumberOfPagesNeededForBytes } from "~src/common/utils";
 import { WASM_PAGE_SIZE } from "~src/translator/memoryUtil";
+import { WASM_ADDR_SIZE } from "~src/common/constants";
+
+// main has no caller to make room for its return value, so room is left above
+// its frame: a saved base pointer's worth, then the value.
+const MAIN_FRAME_BYTES = 16;
+
+// Allocated up front, above the data segment: moving the stack when memory grows
+// leaves base pointers and pointers to locals behind.
+const STACK_BYTES = 8 * 1024 * 1024;
 
 export const defaultModuleRepository = new ModuleRepository(); // default repository containing module information without any custom configs or wasm memory
 
@@ -74,25 +83,28 @@ export async function runWasm(
   functionTableSize: number,
   importedModules: ModuleName[],
   modulesConfig?: ModulesGlobalConfig,
-) {
+): Promise<number> {
   const numberOfInitialPagesNeeded =
-    calculateNumberOfPagesNeededForBytes(dataSegmentSize);
+    calculateNumberOfPagesNeededForBytes(dataSegmentSize + STACK_BYTES);
   const moduleRepository = new ModuleRepository(
     new WebAssembly.Memory({ initial: numberOfInitialPagesNeeded }),
     new WebAssembly.Table({ element: "anyfunc", initial: functionTableSize }),
     modulesConfig,
   );
-  moduleRepository.setStackPointerValue(
-    numberOfInitialPagesNeeded * WASM_PAGE_SIZE,
-  );
-  moduleRepository.setBasePointerValue(
-    numberOfInitialPagesNeeded * WASM_PAGE_SIZE,
-  );
+  const mainBasePointer =
+    numberOfInitialPagesNeeded * WASM_PAGE_SIZE - MAIN_FRAME_BYTES;
+  moduleRepository.setStackPointerValue(mainBasePointer);
+  moduleRepository.setBasePointerValue(mainBasePointer);
   moduleRepository.setHeapPointerValue(Math.ceil(dataSegmentSize / 4) * 4); // align to 4 bytes
 
   const wasmImports =
     await moduleRepository.createWasmImportsObject(importedModules);
   await WebAssembly.instantiate(wasm, wasmImports);
+  // the program may have grown the memory, so take the buffer only now
+  return new DataView(moduleRepository.memory.buffer).getInt32(
+    mainBasePointer + WASM_ADDR_SIZE,
+    true,
+  );
 }
 
 export function generate_processed_C_AST(program: string) {
