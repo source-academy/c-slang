@@ -75,8 +75,23 @@ const stringize = (arg: readonly HSToken[], at: PPToken): HSToken => {
 // (6.10.3.3p3) paste the two tokens' spellings together and re-lex the result as a
 // single preprocessing token; anything that doesn't re-lex as exactly one token is
 // a constraint violation, diagnosed rather than silently accepted as two tokens.
+// (6.10.3.3) stands for an empty argument next to '##', so that pasting does not
+// reach past it to the token before.
+const PLACEMARKER: HSToken = {
+  token: {
+    kind: PPTokenKind.Other,
+    text: "",
+    start: 0,
+    end: 0,
+    line: 0,
+    hasLeadingWhitespace: false,
+  },
+  hideSet: new Set(),
+};
+
 const glue = (left: readonly HSToken[], right: HSToken, pos: SourcePosition): HSToken[] => {
   if (left.length === 0) return [right];
+  if (left[left.length - 1] === PLACEMARKER) return left.slice(0, -1).concat(right);
   const lastIdx = left.length - 1;
   const last = left[lastIdx];
   const combinedText = last.token.text + right.token.text;
@@ -221,7 +236,8 @@ const subst = (
 
     const curParamIdx = isParam(cur);
     if (curParamIdx !== -1 && next !== undefined && next.token.text === "##") {
-      OS = OS.concat(arg(curParamIdx));
+      const a = arg(curParamIdx);
+      OS = OS.concat(a.length > 0 ? a : [PLACEMARKER]);
       i += 1;
       continue;
     }
@@ -236,7 +252,10 @@ const subst = (
     i += 1;
   }
 
-  return hsadd(HS, OS);
+  return hsadd(
+    HS,
+    OS.filter((t) => t !== PLACEMARKER),
+  );
 };
 
 interface ScannedArguments {

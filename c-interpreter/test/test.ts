@@ -330,3 +330,50 @@ describe("global initializers", () => {
     assert.equal(run(source), 3);
   });
 });
+
+describe("token pasting with empty arguments", () => {
+  for (const [source, value] of [
+    ["#define P(a,b) 1 + a ## b\nint main() { return P(,2); }", 3],
+    ["#define P(a,b) 1 + a ## b\nint main() { return P(2,); }", 3],
+    ["#define P(a,b) 1 a ## b\nint main() { return P(,) + 2; }", 3],
+    ["#define P(a,b,c) 1 + a ## b ## c\nint main() { return P(,,2); }", 3],
+    ["#define P(a,b,c) 1 + a ## b ## c\nint main() { return P(1,,2); }", 13],
+    ["#define P(a) 1 + a ## 2\nint main() { return P(); }", 3],
+  ] as const) {
+    it(source, () => assert.equal(run(source), value));
+  }
+});
+
+describe("signed and unsigned operands in a #if condition", () => {
+  for (const [condition, value] of [
+    ["-1 < 1U", 0],
+    ["-1 > 0U", 1],
+    ["-1 < 1", 1],
+    ["0U - 1 > 0", 1],
+    ["~0U == 0xffffffffffffffff", 1],
+    ["0xffffffffffffffff > 0", 1],
+    ["-1 / 2U > 1", 1],
+    ["(1 ? -1 : 0U) > 0", 1],
+    ["(-1 >> 1) < 0", 1],
+    ["(-1 < 1U) == 0 && !0U - 2 < 0", 1],
+  ] as const) {
+    it(condition, () => {
+      const source = `#if ${condition}
+int main() { return 1; }
+#else
+int main() { return 0; }
+#endif`;
+      assert.equal(run(source), value);
+    });
+  }
+});
+
+describe("calling a function whose name a local variable shadows", () => {
+  for (const call of ["(*p)()", "p()", "(**p)()"]) {
+    it(call, () => {
+      const source = `int f(void) { return 3; }
+int main(void) { int (*p)(void) = f; int f = 1; return ${call}; }`;
+      assert.equal(run(source), 3);
+    });
+  }
+});

@@ -26,7 +26,7 @@ export class Stash {
   push(rt: Runtime, x: StashItem, addr: number | null = null): void {
     let res: TemporaryObject;
     if (isFunctionDesignator(x)) {
-      const addr = BigInt(rt.symbolTable.getAddress(x.identifier));
+      const addr = BigInt(x.address);
       res = new TemporaryObject(
         pointer(x.typeInfo),
         BIGINT_TO_BYTES[Type.Pointer](addr, rt.config.endianness),

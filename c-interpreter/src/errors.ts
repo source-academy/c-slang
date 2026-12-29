@@ -9,8 +9,7 @@ interface PegSyntaxError {
 
 /**
  * Thrown by `parseProgram` on a syntax error. Carries the structured position `pegjs-util`
- * already computes (`line`/`column`/`found`/`expected`), rather than only the pre-formatted
- * message string that used to be all `parseProgram` preserved.
+ * computes (`line`/`column`/`found`/`expected`), as well as the formatted message.
  */
 export class CSyntaxError extends Error {
   readonly line: number;

@@ -111,6 +111,22 @@ const BIN_PREC: Record<string, number> = {
   "||": 1,
 };
 
+// (6.10.1p4) every operand has the type intmax_t or uintmax_t, both 64 bits here.
+interface PPValue {
+  value: bigint;
+  unsigned: boolean;
+}
+
+const INTMAX_BITS = 64;
+
+const signed = (value: bigint): PPValue => ({
+  value: BigInt.asIntN(INTMAX_BITS, value),
+  unsigned: false,
+});
+
+const typed = (value: bigint, unsigned: boolean): PPValue =>
+  unsigned ? { value: BigInt.asUintN(INTMAX_BITS, value), unsigned } : signed(value);
+
 /**
  * A small, dedicated integer-only constant-expression evaluator (6.10.1) over
  * intmax_t-ish bigint arithmetic - deliberately not A9's deferred, full
@@ -124,45 +140,52 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
     throw new PreprocessorError(pos, msg);
   };
 
-  const bool = (v: boolean): bigint => (v ? ONE : ZERO);
+  const bool = (v: boolean): PPValue => signed(v ? ONE : ZERO);
 
   // Above zero inside an operand that &&, || or ?: skips: it is parsed for
   // syntax, and dividing by zero there is not an error.
   let skipped = 0;
-  const skipIf = (skip: boolean, parse: () => bigint): bigint => {
+  const skipIf = (skip: boolean, parse: () => PPValue): PPValue => {
     if (skip) skipped++;
     const value = parse();
     if (skip) skipped--;
     return value;
   };
-  const divisionByZero = (): bigint =>
-    skipped > 0 ? ZERO : err("division by zero in #if expression");
+  const divisionByZero = (): PPValue =>
+    skipped > 0 ? signed(ZERO) : err("division by zero in #if expression");
 
-  const applyBin = (op: string, l: bigint, r: bigint): bigint => {
+  const applyBin = (op: string, left: PPValue, right: PPValue): PPValue => {
+    if (op === "&&") return bool(left.value !== ZERO && right.value !== ZERO);
+    if (op === "||") return bool(left.value !== ZERO || right.value !== ZERO);
+    // a shift takes its type from the left operand alone
+    if (op === "<<" || op === ">>") {
+      const l = left.value;
+      const r = right.value;
+      return typed(op === "<<" ? l << r : l >> r, left.unsigned);
+    }
+    const unsigned = left.unsigned || right.unsigned;
+    const l = typed(left.value, unsigned).value;
+    const r = typed(right.value, unsigned).value;
     switch (op) {
-      case "*": return l * r;
-      case "/": if (r === ZERO) return divisionByZero(); return l / r;
-      case "%": if (r === ZERO) return divisionByZero(); return l % r;
-      case "+": return l + r;
-      case "-": return l - r;
-      case "<<": return l << r;
-      case ">>": return l >> r;
+      case "*": return typed(l * r, unsigned);
+      case "/": return r === ZERO ? divisionByZero() : typed(l / r, unsigned);
+      case "%": return r === ZERO ? divisionByZero() : typed(l % r, unsigned);
+      case "+": return typed(l + r, unsigned);
+      case "-": return typed(l - r, unsigned);
       case "<": return bool(l < r);
       case ">": return bool(l > r);
       case "<=": return bool(l <= r);
       case ">=": return bool(l >= r);
       case "==": return bool(l === r);
       case "!=": return bool(l !== r);
-      case "&": return l & r;
-      case "^": return l ^ r;
-      case "|": return l | r;
-      case "&&": return bool(l !== ZERO && r !== ZERO);
-      case "||": return bool(l !== ZERO || r !== ZERO);
+      case "&": return typed(l & r, unsigned);
+      case "^": return typed(l ^ r, unsigned);
+      case "|": return typed(l | r, unsigned);
       default: return err("internal error: unknown operator '" + op + "'");
     }
   };
 
-  const parsePrimary = (): bigint => {
+  const parsePrimary = (): PPValue => {
     const t = peek();
     if (t === undefined) return err("expected an expression");
     if (t.kind === PPTokenKind.Punctuator && t.text === "(") {
@@ -174,29 +197,31 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
     }
     if (t.kind === PPTokenKind.PPNumber) {
       i++;
-      return parsePPInteger(t.text, pos);
+      const value = parsePPInteger(t.text, pos);
+      // the suffix says so, or the value does not fit in intmax_t
+      return typed(value, /[uU]/.test(t.text) || value !== BigInt.asIntN(INTMAX_BITS, value));
     }
     if (t.kind === PPTokenKind.CharacterConstant) {
       i++;
-      return parseCharConstant(t);
+      return signed(parseCharConstant(t));
     }
     return err("expected a constant expression, found '" + t.text + "'");
   };
 
-  const parseUnary = (): bigint => {
+  const parseUnary = (): PPValue => {
     const t = peek();
     if (t?.kind === PPTokenKind.Punctuator && ["!", "~", "-", "+"].includes(t.text)) {
       i++;
       const v = parseUnary();
-      if (t.text === "!") return bool(v === ZERO);
-      if (t.text === "~") return ~v;
-      if (t.text === "-") return -v;
+      if (t.text === "!") return bool(v.value === ZERO);
+      if (t.text === "~") return typed(~v.value, v.unsigned);
+      if (t.text === "-") return typed(-v.value, v.unsigned);
       return v;
     }
     return parsePrimary();
   };
 
-  const parseBinary = (minPrec: number): bigint => {
+  const parseBinary = (minPrec: number): PPValue => {
     let left = parseUnary();
     for (;;) {
       const t = peek();
@@ -205,29 +230,32 @@ const evaluateExpression = (tokens: readonly PPToken[], pos: SourcePosition): bi
       if (prec === undefined || prec < minPrec) break;
       i++;
       const decided =
-        (t.text === "&&" && left === ZERO) || (t.text === "||" && left !== ZERO);
+        (t.text === "&&" && left.value === ZERO) ||
+        (t.text === "||" && left.value !== ZERO);
       const right = skipIf(decided, () => parseBinary(prec + 1));
       left = applyBin(t.text, left, right);
     }
     return left;
   };
 
-  const parseTernary = (): bigint => {
+  const parseTernary = (): PPValue => {
     const cond = parseBinary(1);
     if (peek()?.text === "?") {
       i++;
-      const thenV = skipIf(cond === ZERO, parseTernary);
+      const thenV = skipIf(cond.value === ZERO, parseTernary);
       if (peek()?.text !== ":") return err("expected ':' in '?:' expression");
       i++;
-      const elseV = skipIf(cond !== ZERO, parseTernary);
-      return cond !== ZERO ? thenV : elseV;
+      const elseV = skipIf(cond.value !== ZERO, parseTernary);
+      // the result is unsigned if either branch is, whichever one is taken
+      const taken = cond.value !== ZERO ? thenV : elseV;
+      return typed(taken.value, thenV.unsigned || elseV.unsigned);
     }
     return cond;
   };
 
   const result = parseTernary();
   if (i < tokens.length) err("unexpected token '" + tokens[i].text + "' in #if expression");
-  return result;
+  return result.value;
 };
 
 /**
