@@ -1,3 +1,4 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { ModulesGlobalConfig, SharedWasmGlobalVariables } from "~src/modules";
 import { Module, ModuleFunction, StackFrameArg } from "~src/modules/types";
 import { StructDataType } from "~src/parser/c-ast/dataTypes";
@@ -7,7 +8,7 @@ import { extractCStyleStringFromMemory } from "~src/modules/util";
 import wrapFunctionPtrCall from "~src/modules/stackFrameUtils";
 import {
   freeFunction,
-  mallocFunction,
+  mallocFunction, MemoryBlock,
 } from "~src/modules/source_stdlib/memory";
 
 // the name that this module is imported into wasm by,
@@ -37,10 +38,13 @@ export class UtilityStdLibModule extends Module {
   constructor(
     memory: WebAssembly.Memory,
     functionTable: WebAssembly.Table,
+    allocatedBlocks: Map<number, number>,
+    freeList: MemoryBlock[],
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {
-    super(memory, functionTable, config, sharedWasmGlobalVariables);
+    super(memory, functionTable, allocatedBlocks, freeList, objectReferenceRegistry, config, sharedWasmGlobalVariables);
     this.heapAddress = this.sharedWasmGlobalVariables.heapPointer.value;
     this.moduleDeclaredStructs = [];
     this.instantiate = async () => {
