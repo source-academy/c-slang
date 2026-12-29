@@ -29,6 +29,14 @@ Here are some commands you can run during development for testing and using ctow
 
 `yarn gen-wat-ast <C input filepath> [-o <output filepath>]` - generates the WAT AST for the input file, and converts it JSON and stores the output in the specified output filepath (_output/wat-ast.json_ by default).
 
+## Source Academy evaluator
+
+`yarn build:conductor` bundles the compiler as a [Conductor](https://github.com/source-academy/conductor) evaluator, `dist/conductor/CCompilerEvaluator.js`. Each run compiles and runs a whole program; the result is the value that `main` returns.
+
+Programs can include `source_stdlib`, `math` and `utility`. `pix_n_flix` and `binary_tree` need functions from the host page, and reading input (`prompt_int` and the like) needs a synchronous prompt: neither is available to an evaluator.
+
+The frontend runs the bundle as a module worker, so in strict mode. `wabt` assigns `f` and `v` without declaring them, which is why the build declares both in a banner.
+
 ## High-level Overview of Compiler Design
 
 ctowasm is designed as a series of distinct modules in a pipeline. Each module takes in the output of the previous module as input and performs a specific compilation task, then passes that output to the next module. Here is a diagram showing each module in the pipeline.

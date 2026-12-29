@@ -4,7 +4,7 @@
  * Test implicit integer conversions, both
  * those defined in the standard, and those that are implementation defined.
  */
-// TODO: add tests for global variables - they are handled differently
+// TODO(#51): add tests for global variables - they are handled differently
 
 int main() {
   // ====== signed to unsigned int ======
@@ -81,5 +81,5 @@ int main() {
   float q = _k + _i; // _i should be implictly converted to float first
   print_float(q);
 
-  // ===== TODO: Add float to int =====
+  // ===== TODO(#51): Add float to int =====
 }

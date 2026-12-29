@@ -64,7 +64,7 @@ export function convertConstantToByteStr(
   constant: ConstantP,
   targetDataType: ScalarCDataType,
 ) {
-  // shouldnt be assigning ints to pointer. THis is a constraint violation TODO: consider an error here to user based on a flag set on compiler
+  // shouldnt be assigning ints to pointer. THis is a constraint violation TODO(#50): consider an error here to user based on a flag set on compiler
   if (targetDataType === "pointer") {
     targetDataType = "unsigned int";
   }
@@ -86,7 +86,7 @@ export function convertConstantToByteStr(
   } else {
     targetDataType = targetDataType as FloatDataType;
     if (constant.type === "IntegerConstant") {
-      // Number will automatically handle converting to the next representable value TODO: check if this is next highest or lowest
+      // Number will automatically handle converting to the next representable value TODO(#52): check if this is next highest or lowest
       return convertFloatNumberToByteString(
         Number(constant.value),
         targetDataType,

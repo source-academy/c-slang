@@ -8,7 +8,7 @@ import { WasmConst } from "~src/translator/wasm-ast/consts";
 
 export interface WasmVariable extends WasmAstNode {
   name: string;
-  isConst?: boolean; // TODO: to support later on
+  isConst?: boolean; // TODO(#52): to support later on
   wasmDataType: WasmDataType;
 }
 
