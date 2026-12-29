@@ -19,6 +19,10 @@ import { WASM_ADDR_SIZE } from "~src/common/constants";
 // its frame: a saved base pointer's worth, then the value.
 const MAIN_FRAME_BYTES = 16;
 
+// Allocated up front, above the data segment: moving the stack when memory grows
+// leaves base pointers and pointers to locals behind.
+const STACK_BYTES = 8 * 1024 * 1024;
+
 export const defaultModuleRepository = new ModuleRepository(); // default repository containing module information without any custom configs or wasm memory
 
 export function compileToWat(program: string): WatCompilationResult {
@@ -81,7 +85,7 @@ export async function runWasm(
   modulesConfig?: ModulesGlobalConfig,
 ): Promise<number> {
   const numberOfInitialPagesNeeded =
-    calculateNumberOfPagesNeededForBytes(dataSegmentSize);
+    calculateNumberOfPagesNeededForBytes(dataSegmentSize + STACK_BYTES);
   const moduleRepository = new ModuleRepository(
     new WebAssembly.Memory({ initial: numberOfInitialPagesNeeded }),
     new WebAssembly.Table({ element: "anyfunc", initial: functionTableSize }),
