@@ -43,7 +43,7 @@
   },
   "homepage": "https://github.com/caipng/c-viz#readme",
   "dependencies": {
-    "@sourceacademy/conductor": "^0.8.0",
+    "@sourceacademy/conductor": "^1.0.1",
     "lodash": "^4.17.21",
     "pegjs-util": "^1.4.21"
   },

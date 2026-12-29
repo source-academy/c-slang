@@ -1269,10 +1269,10 @@
   resolved "https://registry.yarnpkg.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.63.2.tgz#6e284a7f17ff195289ef8750ad2b8a5fe4314566"
   integrity sha512-6NHnk/K3eq2ZFYcU1X8g67s9qIJRCOTT92gwLMVBp08dB2uuuwI1/Q/empzL2Bfr2f2WRLJVwpp90RmacQyFkw==
 
-"@sourceacademy/conductor@^0.8.0":
-  version "0.8.3"
-  resolved "https://registry.yarnpkg.com/@sourceacademy/conductor/-/conductor-0.8.3.tgz#e4af1b16c90bbf2ccd73161893291854bf535c6b"
-  integrity sha512-z7t6PVhaPBtxBPj6kS60gKdNL9x/DZZngjgqpLk9/j0h6TjtI9AJns5T2OtaB24B+afHY6ogw8XOdzzwd0v8hg==
+"@sourceacademy/conductor@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@sourceacademy/conductor/-/conductor-1.0.1.tgz#1c7c4b5a7888bc2bcb86e10fcb4d9fd8ca00a27a"
+  integrity sha512-mUBS+TMusrP4niKIB2F6yRoP2FEaVNsUYDojUZzlrbp3/WvO0BUccpcgSqvj5SJ/ykmJ+ro0LxdQWEYSm2Wfbw==
 
 "@tsconfig/node10@^1.0.7":
   version "1.0.13"
