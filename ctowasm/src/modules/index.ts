@@ -1,3 +1,4 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { MathStdLibModule, mathStdlibName } from "~src/modules/math";
 import {
   PixAndFlixLibrary,
@@ -48,7 +49,7 @@ export default class ModuleRepository {
   sharedWasmGlobalVariables: SharedWasmGlobalVariables;
   allocatedBlocks: Map<number, number>; // allocated memory blocks <address, size>
   freeList: MemoryBlock[];
-  objectReferenceRegistry: Map<number, any>;
+  objectReferenceRegistry: ForeignObjectRegistry;
 
   constructor(
     memory?: WebAssembly.Memory,
@@ -56,7 +57,7 @@ export default class ModuleRepository {
     config?: ModulesGlobalConfig,
     allocatedBlocks?: Map<number, number>,
     freeList?: MemoryBlock[],
-    objectReferenceRegistry?: Map<string, Object>,
+    objectReferenceRegistry?: ForeignObjectRegistry,
   ) {
     this.memory = memory ?? new WebAssembly.Memory({ initial: 0 });
     this.functionTable =
@@ -68,7 +69,7 @@ export default class ModuleRepository {
 
     this.allocatedBlocks = allocatedBlocks ?? new Map();
     this.freeList = freeList ?? [];
-    this.objectReferenceRegistry = objectReferenceRegistry ?? new Map();
+    this.objectReferenceRegistry = objectReferenceRegistry ?? new ForeignObjectRegistry();
 
     this.sharedWasmGlobalVariables = {
       stackPointer: new WebAssembly.Global(

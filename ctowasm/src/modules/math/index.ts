@@ -1,3 +1,4 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { ModulesGlobalConfig, SharedWasmGlobalVariables } from "~src/modules";
 import { Module, ModuleFunction } from "~src/modules/types";
 import { StructDataType } from "~src/parser/c-ast/dataTypes";
@@ -18,7 +19,7 @@ export class MathStdLibModule extends Module {
     functionTable: WebAssembly.Table,
     allocatedBlocks: Map<number, number>,
     freeList: MemoryBlock[],
-    objectReferenceRegistry: Map<number, Object>,
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {

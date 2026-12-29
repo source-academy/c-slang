@@ -1,3 +1,4 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import {
   FloatDataType,
   IntegerDataType,
@@ -32,7 +33,7 @@ export abstract class Module {
   freeList: MemoryBlock[];
   allocatedBlocks: Map<number, number>; // allocated memory blocks <address, size>
   sharedWasmGlobalVariables: SharedWasmGlobalVariables;
-  objectReferenceRegistry: Map<number, Object>;
+  objectReferenceRegistry: ForeignObjectRegistry;
   instantiate?: () => Promise<void>; // any instantiation of the module that must be done before use
   abstract moduleDeclaredStructs: StructDataType[];
   abstract moduleFunctions: Record<string, ModuleFunction>; // all the functions within this module
@@ -42,7 +43,7 @@ export abstract class Module {
     functionTable: WebAssembly.Table,
     allocatedBlocks: Map<number, number>,
     freeList: MemoryBlock[],
-    objectReferenceRegistry: Map<number, Object>,
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {

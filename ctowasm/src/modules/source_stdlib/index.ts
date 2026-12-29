@@ -1,3 +1,5 @@
+import { voidDataType } from "~src/modules/constants";
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { SIZE_T } from "~src/common/constants";
 import { ModulesGlobalConfig, SharedWasmGlobalVariables } from "~src/modules";
 import {
@@ -27,7 +29,7 @@ export class SourceStandardLibraryModule extends Module {
     functionTable: WebAssembly.Table,
     allocatedBlocks: Map<number, number>,
     freeList: MemoryBlock[],
-    objectReferenceRegistry: Map<number, Object>,
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {
@@ -257,8 +259,17 @@ export class SourceStandardLibraryModule extends Module {
             address,
             freeList: this.freeList,
             allocatedBlocks: this.allocatedBlocks,
-            objectReferenceRegistry: this.objectReferenceRegistry,
           }),
+      },
+      free_foreign_object: {
+        parentImportedObject: sourceStandardLibraryModuleImportName,
+        functionType: {
+          type: "function",
+          parameters: [{ type: "pointer", pointeeType: voidDataType }],
+          returnType: { type: "void" },
+        },
+        jsFunction: (reference: number) =>
+          this.objectReferenceRegistry.free(reference),
       },
       print_heap: {
         parentImportedObject: sourceStandardLibraryModuleImportName,

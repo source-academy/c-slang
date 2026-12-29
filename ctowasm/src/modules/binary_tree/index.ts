@@ -1,19 +1,16 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import {ModulesGlobalConfig, SharedWasmGlobalVariables} from "~src/modules";
 import {NULL_PTR_ADR, voidDataType} from "~src/modules/constants";
 import {Module, ModuleFunction} from "~src/modules/types";
 import {StructDataType} from "~src/parser/c-ast/dataTypes";
-import {
-    convertFloatToCStyleString,
-    extractCStyleStringFromMemory, getAddressOfRegisteredObj,
-    getExternalFunction, loadObjectFromRegistry,
-    storeObjectInMemoryAndRegistry
-} from "~src/modules/util";
+import { getExternalFunction } from "~src/modules/util";
 import {MemoryBlock} from "~src/modules/source_stdlib/memory";
 
 // the name that this module is imported into wasm by,
 // as well as the include name to use in C program file.
 export const binaryTreeLibraryModuleImportName = "binary_tree";
 
+/** Binary trees of `signed int` values only, unlike the Source `binary_tree` module. */
 export class BinaryTreeLibrary extends Module {
     moduleDeclaredStructs: StructDataType[];
     moduleFunctions: Record<string, ModuleFunction>;
@@ -24,7 +21,7 @@ export class BinaryTreeLibrary extends Module {
         functionTable: WebAssembly.Table,
         allocatedBlocks: Map<number, number>,
         freeList: MemoryBlock[],
-        objectReferenceRegistry: Map<number, any>,
+        objectReferenceRegistry: ForeignObjectRegistry,
         config: ModulesGlobalConfig,
         sharedWasmGlobalVariables: SharedWasmGlobalVariables,
     ) {
@@ -58,25 +55,11 @@ export class BinaryTreeLibrary extends Module {
                 jsFunction: (value: number, leftBTreePtr: number, rightBTreePtr: number) => {
                     const bTreeObj = getExternalFunction("make_tree", this.config)(
                         value,
-                        // make_empty_tree returns null
-                        leftBTreePtr == NULL_PTR_ADR ? null : loadObjectFromRegistry(
-                            this.objectReferenceRegistry,
-                            leftBTreePtr
-                        ),
-                        rightBTreePtr == NULL_PTR_ADR ? null : loadObjectFromRegistry(
-                            this.objectReferenceRegistry,
-                            rightBTreePtr
-                        )
+                        leftBTreePtr == NULL_PTR_ADR ? null : this.objectReferenceRegistry.load(leftBTreePtr),
+                        rightBTreePtr == NULL_PTR_ADR ? null : this.objectReferenceRegistry.load(rightBTreePtr)
                     );
 
-                    return storeObjectInMemoryAndRegistry(
-                        this.memory,
-                        this.objectReferenceRegistry,
-                        this.sharedWasmGlobalVariables,
-                        this.allocatedBlocks,
-                        this.freeList,
-                        bTreeObj
-                    )
+                    return this.objectReferenceRegistry.getReference(bTreeObj);
                 }
             },
             make_empty_tree: {
@@ -90,7 +73,6 @@ export class BinaryTreeLibrary extends Module {
                     }
                 },
                 jsFunction: () => {
-                    // make_empty_tree returns a null
                     return NULL_PTR_ADR;
                 }
             },
@@ -111,10 +93,7 @@ export class BinaryTreeLibrary extends Module {
                 },
                 jsFunction: (bTreePtr: number) => {
                     return getExternalFunction("entry", this.config)(
-                        loadObjectFromRegistry(
-                            this.objectReferenceRegistry,
-                            bTreePtr
-                        )
+                        this.objectReferenceRegistry.load(bTreePtr)
                     );
                 }
             },
@@ -134,16 +113,11 @@ export class BinaryTreeLibrary extends Module {
                     }
                 },
                 jsFunction: (bTreePtr: number) => {
-                    const bTreeObj = getExternalFunction("left_branch", this.config)(
-                        loadObjectFromRegistry(
-                            this.objectReferenceRegistry,
-                            bTreePtr
+                    return this.objectReferenceRegistry.getReference(
+                        getExternalFunction("left_branch", this.config)(
+                            this.objectReferenceRegistry.load(bTreePtr)
                         )
                     );
-                    if (bTreeObj === null) {
-                        return NULL_PTR_ADR;
-                    }
-                    return getAddressOfRegisteredObj(bTreeObj);
                 }
             },
             right_branch: {
@@ -162,23 +136,13 @@ export class BinaryTreeLibrary extends Module {
                     }
                 },
                 jsFunction: (bTreePtr: number) => {
-                    const bTreeObj = getExternalFunction("right_branch", this.config)(
-                        loadObjectFromRegistry(
-                            this.objectReferenceRegistry,
-                            bTreePtr
+                    return this.objectReferenceRegistry.getReference(
+                        getExternalFunction("right_branch", this.config)(
+                            this.objectReferenceRegistry.load(bTreePtr)
                         )
-                    );
-                    if (bTreeObj === null) {
-                        return NULL_PTR_ADR;
-                    }
-                    return this.objectReferenceRegistry.get(
-                        getAddressOfRegisteredObj(bTreeObj)
                     );
                 }
             },
         }
     }
 }
-
-
-

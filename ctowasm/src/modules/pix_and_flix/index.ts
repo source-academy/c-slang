@@ -1,3 +1,4 @@
+import { ForeignObjectRegistry } from "~src/modules/foreignObjectRegistry";
 import { ModulesGlobalConfig, SharedWasmGlobalVariables } from "~src/modules";
 import { voidDataType } from "~src/modules/constants";
 import {
@@ -26,7 +27,7 @@ export class PixAndFlixLibrary extends Module {
     functionTable: WebAssembly.Table,
     allocatedBlocks: Map<number, number>,
     freeList: MemoryBlock[],
-    objectReferenceRegistry: Map<number, Object>,
+    objectReferenceRegistry: ForeignObjectRegistry,
     config: ModulesGlobalConfig,
     sharedWasmGlobalVariables: SharedWasmGlobalVariables,
   ) {
@@ -293,13 +294,11 @@ export class PixAndFlixLibrary extends Module {
               address: srcAddress,
               freeList: this.freeList,
               allocatedBlocks: this.allocatedBlocks,
-              objectReferenceRegistry: this.objectReferenceRegistry,
             });
             freeFunction({
               address: destAddress,
               freeList: this.freeList,
               allocatedBlocks: this.allocatedBlocks,
-              objectReferenceRegistry: this.objectReferenceRegistry,
             });
           };
           getExternalFunction("install_filter", config)(filter);
