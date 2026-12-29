@@ -37,6 +37,11 @@ export class SymbolTable {
     throw "identifier " + id + " not declared";
   }
 
+  getFunctionAddress(id: Identifier): number {
+    if (id in this.fileScope) return this.fileScope[id];
+    throw "identifier " + id + " not declared";
+  }
+
   getIdentifier(addr: number): string {
     for (let i = this.blockScopes.length - 1; i >= 0; i--) {
       const res = Object.keys(this.blockScopes[i]).find(

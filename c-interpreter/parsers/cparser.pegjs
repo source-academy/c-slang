@@ -257,9 +257,9 @@ Digit
 // (6.4.3) universal-character-name
 UniversalCharacterName
   = "\\u" a:HexQuad
-    { return eval('"\\u' + a.join('') + '"'); }
+    { return String.fromCodePoint(parseInt(a.join(''), 16)); }
   / "\\U" a:HexQuad b:HexQuad
-    { return eval('"\\U' + a.join('') + b.join('') + '"'); }
+    { return String.fromCodePoint(parseInt(a.join('') + b.join(''), 16)); }
 
 // (6.4.3) hex-quad
 HexQuad
@@ -465,17 +465,21 @@ EscapeSequence
 // (6.4.4.4) simple-escape-sequence
 SimpleEscapeSequence
   = "\\" a:[\'\"?\\abfnrtv]
-    { return eval('"\\' + a + '"'); }
+    { const controls = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11 };
+      return a in controls ? String.fromCharCode(controls[a]) : a; }
 
 // (6.4.4.4) octal-escape-sequence
 OctalEscapeSequence
   = "\\" a:OctalDigit b:OctalDigit? c:OctalDigit?
-    { return eval("\"\\" + a + (b || "") + (c || "") + "\""); }  
+    { return String.fromCharCode(parseInt(a + (b || "") + (c || ""), 8)); }
 
 // (6.4.4.4) hexadecimal-escape-sequence
 HexadecimalEscapeSequence
   = "\\x" a:HexadecimalDigit+
-    { return eval('"\\x' + a.join("") + '"'); }
+    { const value = parseInt(a.join(""), 16);
+      // (6.4.4.4p9) the value must fit in an unsigned char
+      if (value > 0xff) error("hexadecimal escape sequence out of range");
+      return String.fromCharCode(value); }
 
 // ==========
 // A.1.6 String Literals

@@ -377,3 +377,44 @@ int main(void) { int (*p)(void) = f; int f = 1; return ${call}; }`;
     });
   }
 });
+
+describe("a function declared again inside a block", () => {
+  it("hides a local variable of the same name", () => {
+    const source =
+      "int f(void) { return 3; } int main(void) { int f = 1; { int f(void); return f(); } }";
+    assert.equal(run(source), 3);
+  });
+  it("can be defined after its caller", () => {
+    const source =
+      "int main(void) { int f = 1; { int f(void); return f(); } } int f(void) { return 3; }";
+    assert.equal(run(source), 3);
+  });
+});
+
+describe("escape sequences", () => {
+  for (const [expression, value] of [
+    ["'\\a'", 7],
+    ["'\\b' + '\\f' + '\\v'", 31],
+    ["'\\n' + '\\t' + '\\r'", 32],
+    ["'\\\\' + '\\'' + '\\\"' + '\\?'", 228],
+    ["'\\0'", 0],
+    ["'\\101'", 65],
+    ["'\\x1'", 1],
+    ["'\\x41'", 65],
+    ["'\\x000041'", 65],
+    ['"\\x000041"[0]', 65],
+    ["'\\u00e9'", 233],
+    ["'\\U000000e9'", 233],
+  ] as const) {
+    it(expression, () => assert.equal(run(`int main() { return ${expression}; }`), value));
+  }
+  it("rejects a hexadecimal escape too large for a char", () => {
+    assert.throws(() => run("int main() { return '\\x100'; }"));
+  });
+  it("stores a byte above 127 in a string literal", () => {
+    const source = `int main(void) { unsigned char *p = (unsigned char *)"\\xff";
+char a[] = "\\200"; unsigned char b[2] = "\\xfe";
+return p[0] == 255 && (unsigned char)a[0] == 128 && b[0] == 254; }`;
+    assert.equal(run(source), 1);
+  });
+});

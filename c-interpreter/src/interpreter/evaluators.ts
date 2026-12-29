@@ -535,13 +535,17 @@ export const ASTNodeEvaluator: {
     { value: identifier, typeInfo }: TypedPrimaryExprIdentifier,
     evaluateAsLvalue: boolean,
   ) => {
-    const address = rt.symbolTable.getAddress(identifier);
+    // A function has one definition, at file scope, however many declarations
+    // name it, so a block-scope declaration needs no binding of its own.
+    const address = isFunction(typeInfo)
+      ? rt.symbolTable.getFunctionAddress(identifier)
+      : rt.symbolTable.getAddress(identifier);
     if (isFunction(typeInfo)) rt.recordFunctionReference(address);
     if (evaluateAsLvalue) {
       // B3.4 origination: &x (or array decay) tags the resulting pointer with
       // the StorageRange x itself lives in, so later arithmetic/dereferences
       // can be checked against it. Untracked (null) if nothing is registered
-      // there yet - fails open, same as before B3.4.
+      // there yet - fails open.
       const origin = rt.memory.storage.find(BigInt(address), BigInt(1));
       rt.stash.pushWithoutConversions(
         new TemporaryObject(
@@ -606,7 +610,8 @@ export const ASTNodeEvaluator: {
       rt.registerObject(address, typeInfo, "literal");
       const bytes = [
         ...value.flatMap((c) =>
-          BIGINT_TO_BYTES[Type.Char](
+          // a literal holds bytes: one above 127 is not a signed char value
+          BIGINT_TO_BYTES[Type.UnsignedChar](
             BigInt(c.charCodeAt(0)),
             rt.config.endianness,
           ),
@@ -1907,7 +1912,7 @@ const evaluateInitializer = (
       let source: TypedInitializer | TemporaryObject = initializer;
       if (isPrimaryExprString(initializer) && isArray(type)) {
         const chars = initializer.value.flatMap((c) =>
-          BIGINT_TO_BYTES[Type.Char](BigInt(c.charCodeAt(0)), rt.config.endianness),
+          BIGINT_TO_BYTES[Type.UnsignedChar](BigInt(c.charCodeAt(0)), rt.config.endianness),
         );
         source = new TemporaryObject(type, [
           ...chars,

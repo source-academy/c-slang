@@ -332,7 +332,7 @@ export class Memory {
       // out-of-bounds arithmetic landing exactly inside a *different* live
       // object, which plain segment/range membership can't tell apart from a
       // legitimate access. Only checked when the caller tracked a tag;
-      // otherwise this fails open, same as before B3.4.
+      // otherwise this fails open.
       if (expectedOrigin !== undefined && firstByteRange.base !== expectedOrigin)
         throw new PointerProvenanceFault(
           explainProvenanceMismatch(firstByteRange, expectedOrigin, this),
