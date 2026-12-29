@@ -418,3 +418,54 @@ return p[0] == 255 && (unsigned char)a[0] == 128 && b[0] == 254; }`;
     assert.equal(run(source), 1);
   });
 });
+
+describe("arrays and functions as controlling expressions", () => {
+  for (const body of [
+    'if ("x") return 3; return 0;',
+    'return "x" ? 3 : 0;',
+    'int a[1]; while (a) return 3; return 0;',
+    'for (; f;) return 3; return 0;',
+    'do {} while (!"x"); return 3;',
+    'int n = 0; do n++; while (f && n < 3); return n;',
+    'return !f ? 0 : 3;',
+  ]) {
+    it(body, () => {
+      assert.equal(run(`void f(void) {} int main(void) { ${body} }`), 3);
+    });
+  }
+});
+
+describe("declarations that a switch jumps over", () => {
+  for (const body of [
+    "switch (1) { int x; case 1: x = 3; return x; } return 0;",
+    "switch (1) { int x = 9; case 1: x = 3; return x; } return 0;",
+    "switch (2) { case 1:; int x; case 2: x = 3; return x; } return 0;",
+    "switch (1) { int a[2], y; default: a[1] = 1; y = 2; return a[1] + y; } return 0;",
+    "int x = 3; switch (0) { int x; case 1: break; } return x;",
+  ]) {
+    it(body, () => assert.equal(run(`int main(void) { ${body} }`), 3));
+  }
+  it("does not run a skipped initializer", () => {
+    assert.notEqual(
+      run("int main(void) { switch (1) { int x = 9; case 1: return x; } }"),
+      9,
+    );
+  });
+});
+
+describe("null pointer constants", () => {
+  for (const zero of ["0", "(0)", "1 - 1", "0L", "'\\0'", "sizeof(int) - 4", "(void *)0"]) {
+    it(zero, () => {
+      assert.equal(
+        run(`int main(void) { int *p = ${zero}; int *q; q = ${zero}; return !p && !q; }`),
+        1,
+      );
+    });
+  }
+  for (const source of [
+    "int main(void) { int z = 0; int *p = z; return 0; }",
+    "int main(void) { int *p = 1 - 0; return 0; }",
+  ]) {
+    it("rejects " + source, () => assert.throws(() => run(source)));
+  }
+});

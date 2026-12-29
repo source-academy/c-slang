@@ -687,7 +687,7 @@ const typeIterationStatementWhile = (
 ): TypedIterationStatementWhile =>
   typeCheck(t, () => {
     const cond = typeExpression(t.cond, env);
-    if (!isScalarType(cond.typeInfo))
+    if (!isScalarType(applyImplicitConversions(cond).typeInfo))
       throw "controlling expression of while statement should have scalar type";
     env.enterLoopBody();
     const body = typeStatement(t.body, env);
@@ -701,7 +701,7 @@ const typeIterationStatementDoWhile = (
 ): TypedIterationStatementDoWhile =>
   typeCheck(t, () => {
     const cond = typeExpression(t.cond, env);
-    if (!isScalarType(cond.typeInfo))
+    if (!isScalarType(applyImplicitConversions(cond).typeInfo))
       throw "controlling expression of do while statement should have scalar type";
     env.enterLoopBody();
     const body = typeStatement(t.body, env);
@@ -729,7 +729,7 @@ const typeIterationStatementFor = (
     let controlExpr = null;
     if (t.controlExpr !== null) {
       controlExpr = typeExpression(t.controlExpr, env);
-      if (!isScalarType(controlExpr.typeInfo))
+      if (!isScalarType(applyImplicitConversions(controlExpr).typeInfo))
         throw "controlling expression of for statement should have scalar type";
     }
 
@@ -840,7 +840,7 @@ const typeSelectionStatementIf = (
 ): TypedSelectionStatementIf =>
   typeCheck(t, () => {
     const cond = typeExpression(t.cond, env);
-    if (!isScalarType(cond.typeInfo))
+    if (!isScalarType(applyImplicitConversions(cond).typeInfo))
       throw "controlling expression of if statement should have scalar type";
     const consequent = typeStatement(t.consequent, env);
     const alternative =
@@ -960,7 +960,7 @@ const typeConditionalExpression = (
     if (!isConditionalExpressionNode(t)) return typeBinaryExpression(t, env);
 
     const cond = typeBinaryExpression(t.cond, env);
-    if (!isScalarType(cond.typeInfo)) throw "condition must be of scalar type";
+    if (!isScalarType(applyImplicitConversions(cond).typeInfo)) throw "condition must be of scalar type";
 
     const exprIfTrue = typeExpression(t.exprIfTrue, env);
     const exprIfFalse = typeConditionalExpression(t.exprIfFalse, env);
@@ -1307,7 +1307,8 @@ const typeUnaryExpressionNode = (
     let exprType: ExpressionTypeInfo;
     switch (t.op) {
       case "!": {
-        if (!isScalarType(t0)) throw "operand of ! must be of scalar type";
+        if (!isScalarType(applyImplicitConversions(expr).typeInfo))
+          throw "operand of ! must be of scalar type";
         exprType = { typeInfo: int(), lvalue: false };
         break;
       }
