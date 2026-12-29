@@ -25,6 +25,7 @@
   ],
   "scripts": {
     "build": "grunt build",
+    "prebuild:conductor": "grunt peg",
     "build:conductor": "rollup -c rollup.conductor.config.mjs",
     "format": "npx prettier . --write",
     "pretest": "grunt peg",

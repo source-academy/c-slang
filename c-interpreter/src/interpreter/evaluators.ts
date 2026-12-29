@@ -1115,7 +1115,7 @@ export const instructionEvaluator: {
       rt.agenda.push(forInstruction(cond, body, afterIter));
       rt.agenda.push(cond);
       if (afterIter) {
-        rt.agenda.push(popInstruction())
+        if (!isVoid(afterIter.typeInfo)) rt.agenda.push(popInstruction());
         rt.agenda.push(afterIter);
       }
       rt.agenda.push(continueMarkInstruction());

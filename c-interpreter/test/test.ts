@@ -42,7 +42,6 @@ import "./binary-chain-spans";
 import { Endianness } from "../src/config";
 
 const TEST_FOLDER_PATH = "./test/";
-// const TEST_OUTPUT_PATH = TEST_FOLDER_PATH + "out/";
 
 interface TestCase {
   in?: string;
@@ -98,10 +97,6 @@ for (const [testName, testSuite] of Object.entries(tests)) {
           assert.throws(() => execute(source, testCase.endianness), Error)
         } else {
           const result = execute(source, testCase.endianness);
-          // writeFileSync(
-          //   TEST_OUTPUT_PATH + testName + i + ".json",
-          //   JSON.stringify(out),
-          // );
           assert.equal(result.exitCode.toString(), expectedOutput);
           if (testCase.stdout !== undefined)
             assert.equal(result.stdout, testCase.stdout);
@@ -224,4 +219,32 @@ describe("print renders a char* as its string content, not its address", () => {
       '"a\\nb"\n',
     );
   });
+});
+
+describe("void expressions as a for loop's update", () => {
+  for (const update of ["(void)i++", "f(&i)", "(void)0, (void)i++"]) {
+    it(update, () => {
+      const source = `void f(int *p) { (*p)++; }
+int main() { int i = 0; for (; i < 2; ${update}) {} return i; }`;
+      assert.equal(run(source), 2);
+    });
+  }
+});
+
+describe("locals in a block inside an unbraced body", () => {
+  const block = "{ int x = 3; n += x; }";
+  for (const statement of [
+    `if (1) if (1) ${block}`,
+    `if (0) {} else if (1) ${block}`,
+    `if (0) {} else for (int i = 0; i < 1; i++) ${block}`,
+    `while (n == 0) if (1) ${block}`,
+    `do if (1) ${block} while (n == 0);`,
+    `for (int i = 0; i < 1; i++) if (1) ${block}`,
+    `for (int i = 0; i < 1; i++) for (int j = 0; j < 1; j++) ${block}`,
+    `switch (0) { case 0: if (1) ${block} }`,
+  ]) {
+    it(statement, () => {
+      assert.equal(run(`int main() { int n = 0; ${statement} return n; }`), 3);
+    });
+  }
 });

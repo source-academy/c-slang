@@ -148,9 +148,8 @@ export class RuntimeStack extends Stack<StackFrame> {
           ) {
             scanItem(i.body);
           } else if (isTypedSelectionStatementIf(i)) {
-            if (isTypedCompoundStatement(i.consequent)) scanBlock(i.consequent);
-            if (i.alternative && isTypedCompoundStatement(i.alternative))
-              scanBlock(i.alternative);
+            scanItem(i.consequent);
+            if (i.alternative) scanItem(i.alternative);
           } else if (isTypedSelectionStatementSwitch(i)) {
             scanBlock(i.body);
           } else if (isTypedIterationStatementFor(i)) {
@@ -160,14 +159,10 @@ export class RuntimeStack extends Stack<StackFrame> {
             identifierPrefix.push("block" + blockNo);
             if (i.init !== null && i.init.type === "Declaration")
               scanDeclaratorList(i.init.declaratorList);
-            if (isTypedCompoundStatement(i.body)) scanBlock(i.body);
+            scanItem(i.body);
             identifierPrefix.pop();
             blockNo++;
-          } else if (
-            isTypedIterationStatement(i) &&
-            isTypedCompoundStatement(i.body)
-          )
-            scanBlock(i.body);
+          } else if (isTypedIterationStatement(i)) scanItem(i.body);
         }
       };
       stmts.value.forEach(scanItem);
