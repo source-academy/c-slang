@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@jest/globals";
 import { Conduit } from "@sourceacademy/conductor/conduit";
 import { BasicHostPlugin } from "@sourceacademy/conductor/host";
+import { readFileSync } from "fs";
 import * as path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
@@ -93,6 +94,17 @@ describe("the Conductor evaluator bundle", () => {
       ["output", "4.000000"],
       ["result", 42],
     ]);
+  });
+
+  test("lets a library call back into the program", async () => {
+    const source = readFileSync(
+      path.resolve("test/samples/stdlib/qsort_1.c"),
+      "utf-8",
+    );
+    const log = await evaluate(source);
+    expect(log.filter(([kind]) => kind === "output").map(([, text]) => text)).toEqual(
+      ["-743", "-2", "0", "2", "4", "99"],
+    );
   });
 
   test("reports a program that does not compile", async () => {
