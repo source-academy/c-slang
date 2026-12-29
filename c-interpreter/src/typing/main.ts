@@ -413,7 +413,7 @@ const typeInitDeclarator = (
 
     let initializer: TypedInitializer | null = null;
     if (t.initializer) {
-      // TODO: if we are in file scope, need check that initializer is a constant expression
+      // TODO(#57): if we are in file scope, need check that initializer is a constant expression
       // see (6.6) Constant expressions and (6.7.8) Initialization
       initializer = typeInitializer(t.initializer, env, typeInfo);
     }

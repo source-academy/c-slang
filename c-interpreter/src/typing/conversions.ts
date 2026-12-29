@@ -116,7 +116,7 @@ const aCanRepresentB = (a: IntegerType, b: IntegerType): boolean => {
   return a_min <= b_min && b_max <= a_max;
 };
 
-// TODO: see 6.3.2.1 for implicit conversions of array/functions/lvalues and cppref on "implicit conversions"
+// TODO(#58): see 6.3.2.1 for implicit conversions of array/functions/lvalues and cppref on "implicit conversions"
 export const applyImplicitConversions = (
   t: TypedExpression,
 ): TypedExpression => {

@@ -582,7 +582,7 @@ export const structure = (
     size: Math.max(1, currAddr),
     alignment: strictestAlignment,
     members,
-    // TODO: memoize this, currently exponential in number of nested structs
+    // TODO(#59): memoize this, currently exponential in number of nested structs
     recalculateSizeAndAlignment(depth: number = 0) {
       if (depth > COMPATIBLE_CHECK_MAX_DEPTH)
         throw new Error(
