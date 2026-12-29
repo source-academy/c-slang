@@ -31,6 +31,7 @@
     "@typescript-eslint/parser": "^6.4.0",
     "babel-jest": "^29.7.0",
     "cross-env": "^7.0.3",
+    "esbuild": "^0.28.2",
     "eslint": "^8.47.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-unused-imports": "^3.0.0",
@@ -48,6 +49,7 @@
   },
   "scripts": {
     "build": "yarn clean-dist && yarn gen-parsers && parcel build --no-cache",
+    "build:conductor": "yarn gen-parsers && esbuild src/conductor/entry.ts --tsconfig=src/conductor/tsconfig.bundle.json --bundle --format=iife --platform=browser --minify --sourcemap --external:fs --external:path --outfile=dist/conductor/CCompilerEvaluator.js",
     "lint": "eslint . --fix",
     "prettify": "prettier . --write",
     "compile": "yarn build && node cmd.js compile",
@@ -56,7 +58,7 @@
     "gen-c-ast": "yarn build && node cmd.js generate-c-ast",
     "gen-p-c-ast": "yarn build && node cmd.js generate-processed-c-ast",
     "gen-wat-ast": "yarn build && node cmd.js generate-wat-ast",
-    "test": "yarn build && cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test": "yarn build && yarn build:conductor && cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "unit-test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=unit_tests",
     "check": "tsc --noEmit",
     "clean-dist": "rimraf dist",
@@ -66,6 +68,7 @@
     "gen-parsers": "yarn gen-preprocessor && yarn gen-lexer && yarn gen-parser"
   },
   "dependencies": {
+    "@sourceacademy/conductor": "^1.0.1",
     "bignumber.js": "^9.1.2",
     "wabt": "^1.0.32"
   }
