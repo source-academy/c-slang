@@ -77,6 +77,7 @@ export const BUILTIN_FUNCTIONS: Record<Identifier, BuiltinFunction> = {
         bytesToBigint(o.bytes, isSigned(o.typeInfo), rt.config.endianness),
       );
 
+      if (n === 0) return;
       rt.heap.free(n);
       rt.retireStorage(n, "freed");
     },

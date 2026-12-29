@@ -159,7 +159,15 @@ export const ASTNodeEvaluator: {
     rt: Runtime,
     { value: extDeclarations }: TypedTranslationUnit,
   ) => {
-    for (const i of extDeclarations.reverse()) {
+    // Functions get their addresses first, so that a global initializer can
+    // refer to one defined later in the file.
+    const isFunctionDefinition = (i: (typeof extDeclarations)[number]) =>
+      i.type === "FunctionDefinition";
+    const ordered = [
+      ...extDeclarations.filter(isFunctionDefinition),
+      ...extDeclarations.filter((i) => !isFunctionDefinition(i)),
+    ];
+    for (const i of ordered.reverse()) {
       rt.agenda.push(i);
     }
   },

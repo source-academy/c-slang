@@ -300,3 +300,33 @@ describe("casting a void expression to void", () => {
     });
   }
 });
+
+describe("C identifiers that are property names in JavaScript", () => {
+  for (const name of ["toString", "constructor", "hasOwnProperty", "valueOf", "__proto__"]) {
+    it(name, () => {
+      for (const source of [
+        `int main() { int ${name} = 1; return ${name}; }`,
+        `int ${name}() { return 1; } int main() { return ${name}(); }`,
+        `typedef int ${name}; int main() { ${name} v = 1; return v; }`,
+        `struct ${name} { int ${name}; }; int main() { struct ${name} v; v.${name} = 1; return v.${name}; }`,
+        `enum { ${name} = 1 }; int main() { return ${name}; }`,
+        `#define ${name} 1\nint main() { return ${name}; }`,
+      ])
+        assert.equal(run(source), 1, source);
+    });
+  }
+});
+
+describe("freeing a null pointer", () => {
+  it("does nothing", () => {
+    assert.equal(run("int main() { free((void *)0); return 0; }"), 0);
+  });
+});
+
+describe("global initializers", () => {
+  it("can take the address of a function defined later", () => {
+    const source =
+      "int f(void); int (*p)(void) = f; int f(void) { return 3; } int main(void) { return p(); }";
+    assert.equal(run(source), 3);
+  });
+});

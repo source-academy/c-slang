@@ -347,9 +347,8 @@ export const expand = (input: readonly HSToken[], table: MacroTable, ctx: Expans
       continue;
     }
 
-    const predefined = PREDEFINED_MACROS[name];
-    if (predefined !== undefined) {
-      output.push({ token: predefined(t.token, ctx), hideSet: t.hideSet });
+    if (Object.prototype.hasOwnProperty.call(PREDEFINED_MACROS, name)) {
+      output.push({ token: PREDEFINED_MACROS[name](t.token, ctx), hideSet: t.hideSet });
       rest = rest.slice(1);
       continue;
     }

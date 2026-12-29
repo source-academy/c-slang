@@ -3,12 +3,12 @@ import { Identifier } from "../ast/types";
 
 export class SymbolTable {
   private blockScopes: Record<Identifier, number>[] = [];
-  private fileScope: Record<Identifier, number> = {};
+  private fileScope: Record<Identifier, number> = Object.create(null);
   // Where each active call's scopes begin; lookup stops there (C17 6.2.1).
   private functionStarts: number[] = [];
 
   enterBlock(): void {
-    this.blockScopes.push({});
+    this.blockScopes.push(Object.create(null));
   }
 
   enterFunction(): void {

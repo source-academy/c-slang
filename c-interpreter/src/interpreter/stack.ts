@@ -99,7 +99,7 @@ export class RuntimeStack extends Stack<StackFrame> {
     params: ParameterTypeAndIdentifier[],
     body: TypedCompoundStatement,
   ): StackFrame {
-    const res: StackFrame = {};
+    const res: StackFrame = Object.create(null);
     let ptr = 0;
 
     for (const p of params) {

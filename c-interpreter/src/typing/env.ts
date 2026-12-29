@@ -16,6 +16,9 @@ import {
 
 const TAG_PREFIX = "tag::";
 
+// Tables keyed by C identifiers have no prototype, or names such as toString
+// would appear to be declared already.
+
 // third tuple element is only meaningful for function-typed entries:
 // tracks whether a matching definition (not just a prototype) has been seen
 export class TypeEnv {
@@ -33,8 +36,8 @@ export class TypeEnv {
   private _switchDepth: number;
 
   constructor() {
-    this.env = [{}];
-    this.enumerators = [{}];
+    this.env = [Object.create(null)];
+    this.enumerators = [Object.create(null)];
     this.processedEnums = new WeakSet();
     this.aggTypes = [];
     this._loopDepth = 0;
@@ -45,8 +48,8 @@ export class TypeEnv {
   }
 
   enterBlock(): void {
-    this.env.push({});
-    this.enumerators.push({});
+    this.env.push(Object.create(null));
+    this.enumerators.push(Object.create(null));
   }
 
   exitBlock(): void {
